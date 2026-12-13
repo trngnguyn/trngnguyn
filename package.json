@@ -1,0 +1,13 @@
+{
+  "name": "trngnguyn-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:assets": "node scripts/build-profile-assets.mjs",
+    "test": "node --test scripts/build-profile-assets.test.mjs"
+  },
+  "devDependencies": {
+    "opentype.js": "^1.3.4"
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="Section divider">
+<line x1="0" y1="14" x2="1156" y2="14" stroke="#1F2D3D" stroke-width="1"/>
+<line x1="0" y1="14" x2="140" y2="14" stroke="#38BDF8" stroke-width="3"/>
+<rect x="148" y="11" width="6" height="6" fill="#38BDF8"/>
+<g transform="translate(1168 2) scale(0.2400)" fill="#38BDF8">
+  <path d="M11 78V22H22L42 57V22H53V78H42L22 43V78Z"/>
+  <path d="M57 22H89V33H78.5V78H67.5V33H57Z"/>
+</g>
+</svg>
