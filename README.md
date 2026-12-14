@@ -171,9 +171,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=d7c0e8e06a6f" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=9c0f8677398d" />
-    <img src="./assets/github-snapshot.svg?v=9c0f8677398d" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=0092a9d3b485" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=36c2e38fc30b" />
+    <img src="./assets/github-snapshot.svg?v=36c2e38fc30b" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
   </picture>
 </p>
 
