@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="580" viewBox="0 0 720 580" role="img" aria-labelledby="title desc">
+<title id="title">Nguyen Nhat Truong — Backend .NET Developer</title>
+<desc id="desc">Mobile Systems Blueprint profile banner for Nguyen Nhat Truong (trngnguyn), Backend .NET Fresher in Ho Chi Minh City, Vietnam.</desc>
+<defs>
+  <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+  </pattern>
+  <radialGradient id="bp-glow" cx="80%" cy="24%" r="55%">
+    <stop offset="0%" stop-color="#0284C7" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="720" height="580" fill="#F8FAFC"/>
+<rect width="720" height="580" fill="url(#bp-grid)"/>
+<rect width="720" height="580" fill="url(#bp-glow)"/>
+<rect x="0.5" y="0.5" width="719" height="579" fill="none" stroke="#CBD5E1"/>
+<g stroke="#0284C7" stroke-width="2" fill="none">
+  <path d="M1 14V1H14"/>
+  <path d="M706 1H719V14"/>
+  <path d="M1 566V579H14"/>
+  <path d="M706 579H719V566"/>
+</g>
+<rect x="36" y="36" width="60" height="60" rx="4" fill="#0284C7"/>
+<g transform="translate(36 36) scale(0.6000)" fill="#FFFFFF">
+  <path d="M11 78V22H22L42 57V22H53V78H42L22 43V78Z"/>
+  <path d="M57 22H89V33H78.5V78H67.5V33H57Z"/>
+</g>
+<text x="112" y="57" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="16" fill="#0F172A" letter-spacing="1.2">NGUYEN NHAT TRUONG</text>
+<text x="112" y="77" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11.5" fill="#475569" letter-spacing="0.6">FPT UNIVERSITY · HO CHI MINH CITY, VN</text>
+<text x="112" y="95" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#0284C7" letter-spacing="0.9">GITHUB // @trngnguyn</text>
+<path aria-label="NHAT TRUONG" fill="#0F172A" d="M50.86 218L39.68 218L39.68 157.80L61.26 157.80L73.22 210.26L74.76 210.26L74.76 157.80L85.94 157.80L85.94 218L64.36 218L52.40 165.54L50.86 165.54L50.86 218ZM106.93 218L95.58 218L95.58 157.80L106.93 157.80L106.93 182.65L129.29 182.65L129.29 157.80L140.64 157.80L140.64 218L129.29 218L129.29 192.97L106.93 192.97L106.93 218ZM157.84 218L146.14 218L161.97 157.80L181.75 157.80L197.57 218L185.88 218L182.61 204.76L161.11 204.76L157.84 218ZM171.08 164.94L163.77 194.26L179.94 194.26L172.63 164.94L171.08 164.94ZM222.86 218L211.50 218L211.50 168.12L193.96 168.12L193.96 157.80L240.40 157.80L240.40 168.12L222.86 168.12L222.86 218ZM286.67 218L275.32 218L275.32 168.12L257.77 168.12L257.77 157.80L304.21 157.80L304.21 168.12L286.67 168.12L286.67 218ZM321.58 218L310.23 218L310.23 157.80L336.38 157.80Q342.05 157.80 346.27 159.78Q350.48 161.76 352.80 165.37Q355.12 168.98 355.12 173.88L355.12 173.88L355.12 174.91Q355.12 180.33 352.54 183.69Q349.96 187.04 346.18 188.59L346.18 188.59L346.18 190.14Q349.62 190.31 351.51 192.50Q353.40 194.69 353.40 198.31L353.40 198.31L353.40 218L342.05 218L342.05 199.94Q342.05 197.88 340.98 196.59Q339.90 195.30 337.41 195.30L337.41 195.30L321.58 195.30L321.58 218ZM321.58 168.12L321.58 184.98L335.17 184.98Q339.21 184.98 341.49 182.78Q343.77 180.59 343.77 176.98L343.77 176.98L343.77 176.12Q343.77 172.51 341.54 170.31Q339.30 168.12 335.17 168.12L335.17 168.12L321.58 168.12ZM386.08 219.20L386.08 219.20Q378.69 219.20 373.40 216.50Q368.11 213.79 365.31 208.75Q362.52 203.72 362.52 196.84L362.52 196.84L362.52 157.80L373.87 157.80L373.87 197.19Q373.87 202.69 377.01 205.87Q380.15 209.06 386.08 209.06L386.08 209.06Q392.02 209.06 395.16 205.87Q398.30 202.69 398.30 197.19L398.30 197.19L398.30 157.80L409.65 157.80L409.65 196.84Q409.65 203.72 406.85 208.75Q404.06 213.79 398.77 216.50Q393.48 219.20 386.08 219.20ZM442.33 219.20L442.33 219.20Q430.98 219.20 424.27 212.97Q417.56 206.73 417.56 195.12L417.56 195.12L417.56 180.68Q417.56 169.07 424.27 162.83Q430.98 156.60 442.33 156.60L442.33 156.60Q453.68 156.60 460.39 162.83Q467.10 169.07 467.10 180.68L467.10 180.68L467.10 195.12Q467.10 206.73 460.39 212.97Q453.68 219.20 442.33 219.20ZM442.33 209.06L442.33 209.06Q448.69 209.06 452.22 205.36Q455.74 201.66 455.74 195.47L455.74 195.47L455.74 180.33Q455.74 174.14 452.22 170.44Q448.69 166.74 442.33 166.74L442.33 166.74Q436.05 166.74 432.48 170.44Q428.91 174.14 428.91 180.33L428.91 180.33L428.91 195.47Q428.91 201.66 432.48 205.36Q436.05 209.06 442.33 209.06ZM486.53 218L475.35 218L475.35 157.80L496.94 157.80L508.89 210.26L510.44 210.26L510.44 157.80L521.62 157.80L521.62 218L500.03 218L488.08 165.54L486.53 165.54L486.53 218ZM552.06 219.20L552.06 219.20Q545.87 219.20 540.84 216.41Q535.81 213.61 532.84 208.24Q529.88 202.86 529.88 195.12L529.88 195.12L529.88 180.68Q529.88 169.07 536.41 162.83Q542.95 156.60 554.13 156.60L554.13 156.60Q565.22 156.60 571.29 162.49Q577.35 168.38 577.35 178.44L577.35 178.44L577.35 178.78L566.17 178.78L566.17 178.10Q566.17 174.91 564.84 172.33Q563.50 169.75 560.84 168.25Q558.17 166.74 554.13 166.74L554.13 166.74Q548.11 166.74 544.67 170.44Q541.23 174.14 541.23 180.50L541.23 180.50L541.23 195.30Q541.23 201.57 544.67 205.40Q548.11 209.23 554.30 209.23L554.30 209.23Q560.49 209.23 563.33 205.96Q566.17 202.69 566.17 197.70L566.17 197.70L566.17 196.84L551.89 196.84L551.89 187.21L577.35 187.21L577.35 218L566.86 218L566.86 212.24L565.31 212.24Q564.71 213.70 563.37 215.33Q562.04 216.97 559.37 218.09Q556.71 219.20 552.06 219.20Z"/>
+<text x="36" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="20" fill="#0284C7" letter-spacing="2">BACKEND .NET DEVELOPER</text>
+<text x="36" y="294" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#475569" letter-spacing="0.7">ASP.NET CORE · CLEAN ARCHITECTURE · DOCKER</text>
+<g>
+  <rect x="36" y="352" width="648" height="122" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="52" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#475569" letter-spacing="1">CLEAN ARCHITECTURE // .NET 8 SYSTEM LAYERS</text>
+  <g>
+    <rect x="52" y="392" width="142" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="64" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#0284C7">01</text>
+    <text x="64" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#0F172A">API</text>
+    <text x="64" y="447" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#475569">REST / JWT</text>
+  </g>
+<g>
+    <rect x="210" y="392" width="142" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="222" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#0284C7">02</text>
+    <text x="222" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#0F172A">APPLICATION</text>
+    <text x="222" y="447" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#475569">Use Cases</text>
+  </g>
+<g>
+    <rect x="368" y="392" width="142" height="66" rx="3" fill="#E0F2FE" stroke="#0284C7"/>
+    <text x="380" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#0284C7">03</text>
+    <text x="380" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#0284C7">DOMAIN</text>
+    <text x="380" y="447" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#475569">Core Rules</text>
+  </g>
+<g>
+    <rect x="526" y="392" width="142" height="66" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="538" y="411" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#0284C7">04</text>
+    <text x="538" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#0F172A">INFRA</text>
+    <text x="538" y="447" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#475569">EF / Docker</text>
+  </g>
+</g>
+<line x1="36" y1="504" x2="684" y2="504" stroke="#CBD5E1" stroke-width="1"/>
+<line x1="36" y1="504" x2="176" y2="504" stroke="#0284C7" stroke-width="2.5"/>
+<circle cx="46" cy="540" r="9" fill="#059669" fill-opacity="0.22"/>
+<circle cx="46" cy="540" r="4.5" fill="#059669"/>
+<text x="64" y="545" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#0F172A" letter-spacing="1">OPEN TO WORK — BACKEND .NET FRESHER</text>
+</svg>

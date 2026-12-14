@@ -38,7 +38,7 @@
 <text x="74" y="405" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#EDF2F7" letter-spacing="1.1">OPEN TO WORK — BACKEND .NET FRESHER</text>
 <g>
   <rect x="724" y="40" width="428" height="380" rx="4" fill="#111A24" stroke="#1F2D3D"/>
-  <rect x="724" y="40" width="428" height="38" rx="4" fill="#0E1620"/>
+  <path d="M728 40H1148Q1152 40 1152 44V78H724V44Q724 40 728 40Z" fill="#0E1620"/>
   <line x1="724" y1="78" x2="1152" y2="78" stroke="#1F2D3D"/>
   <circle cx="742" cy="59" r="3.5" fill="#38BDF8"/>
   <text x="756" y="63" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#8B9BB0" letter-spacing="1.1">CLEAN ARCHITECTURE // .NET</text>
@@ -77,8 +77,8 @@
   
 </g>
   <line x1="744" y1="388" x2="1132" y2="388" stroke="#1F2D3D"/>
-  <text x="746" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#5B6E84">LAYERS: 04</text>
-  <text x="938" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#5B6E84" text-anchor="middle">DEPENDENCY -&gt; DOMAIN</text>
+  <text x="746" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B">LAYERS: 04</text>
+  <text x="938" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="middle">DEPENDENCY -&gt; DOMAIN</text>
   <text x="1130" y="407" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#38BDF8" text-anchor="end">DOCKER READY</text>
 </g>
 </svg>

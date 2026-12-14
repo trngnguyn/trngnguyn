@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:assets": "node scripts/build-profile-assets.mjs",
+    "update:snapshot": "node scripts/update-github-snapshot.mjs",
     "test": "node --test scripts/build-profile-assets.test.mjs"
   },
   "devDependencies": {

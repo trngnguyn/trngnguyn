@@ -6,8 +6,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
 import {
   escapeXml,
   outlineText,
@@ -19,6 +17,14 @@ import {
   updateReadmeHashes,
   buildAllAssets,
 } from "./build-profile-assets.mjs";
+import {
+  normalizeLanguages,
+  parseGraphQLSnapshot,
+  renderSnapshotCard,
+  writeSnapshotAssets,
+} from "./update-github-snapshot.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 test("escapeXml escapes all XML special characters", () => {
   assert.equal(
@@ -35,18 +41,24 @@ test("outlineText converts display text with spaces into SVG path outlines witho
   assert.doesNotMatch(svgSnippet, /@font-face|https?:\/\//);
 });
 
-test("renderBanner produces desktop (1200x460) and mobile (720x580) Systems Blueprint SVGs", () => {
-  const desktop = renderBanner({ mobile: false });
-  const mobile = renderBanner({ mobile: true });
+test("renderBanner produces desktop (1200x460) and mobile (720x580) in both dark and light themes", () => {
+  const darkDesktop = renderBanner({ mobile: false, theme: "dark" });
+  const lightDesktop = renderBanner({ mobile: false, theme: "light" });
+  const darkMobile = renderBanner({ mobile: true, theme: "dark" });
+  const lightMobile = renderBanner({ mobile: true, theme: "light" });
 
-  assert.match(desktop, /viewBox="0 0 1200 460"/);
-  assert.match(mobile, /viewBox="0 0 720 580"/);
+  assert.match(darkDesktop, /viewBox="0 0 1200 460"/);
+  assert.match(lightDesktop, /viewBox="0 0 1200 460"/);
+  assert.match(darkMobile, /viewBox="0 0 720 580"/);
+  assert.match(lightMobile, /viewBox="0 0 720 580"/);
 
-  for (const svg of [desktop, mobile]) {
+  assert.match(darkDesktop, /#0B1117/i);
+  assert.match(darkDesktop, /#38BDF8/i);
+  assert.match(lightDesktop, /#F8FAFC/i);
+  assert.match(lightDesktop, /#0284C7/i);
+
+  for (const svg of [darkDesktop, lightDesktop, darkMobile, lightMobile]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-    assert.match(svg, /#0B1117/i);
-    assert.match(svg, /#38BDF8/i);
-    assert.match(svg, /#34D399/i);
     assert.match(svg, /NGUYEN NHAT TRUONG/);
     assert.match(svg, /BACKEND \.NET DEVELOPER/);
     assert.match(svg, /OPEN TO WORK/);
@@ -55,100 +67,198 @@ test("renderBanner produces desktop (1200x460) and mobile (720x580) Systems Blue
   }
 
   for (const layer of ["API", "APPLICATION", "DOMAIN", "INFRASTRUCTURE"]) {
-    assert.match(desktop, new RegExp(layer));
+    assert.match(darkDesktop, new RegExp(layer));
+    assert.match(lightDesktop, new RegExp(layer));
   }
 });
 
-test("renderSectionHeader includes numbered badge, outlined title, unified 1200px viewBox, and responsive detail hiding", () => {
-  const svg = renderSectionHeader("01", "OVERVIEW", "CANDIDATE SUMMARY");
-  assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-  assert.match(svg, /viewBox="0 0 1200 64"/);
-  assert.match(svg, /@media\(max-width:500px\)\{\.detail\{display:none\}\}/);
-  assert.match(svg, />01</);
-  assert.match(svg, /aria-label="OVERVIEW"/);
-  assert.match(svg, /CANDIDATE SUMMARY/);
+test("renderSectionHeader includes numbered badge, outlined title, unified 1200px viewBox, and both themes", () => {
+  const dark = renderSectionHeader("01", "OVERVIEW", "CANDIDATE SUMMARY", "dark");
+  const light = renderSectionHeader("01", "OVERVIEW", "CANDIDATE SUMMARY", "light");
+
+  for (const svg of [dark, light]) {
+    assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+    assert.match(svg, /viewBox="0 0 1200 64"/);
+    assert.match(svg, /@media\(max-width:500px\)\{\.detail\{display:none\}\}/);
+    assert.match(svg, />01</);
+    assert.match(svg, /aria-label="OVERVIEW"/);
+    assert.match(svg, /CANDIDATE SUMMARY/);
+  }
+  assert.match(dark, /#0B1117/i);
+  assert.match(light, /#F8FAFC/i);
 });
 
-test("renderLinkButton and renderDivider render valid accessible SVG", () => {
-  const mail = renderLinkButton("EMAIL", 86, "mail");
-  const repo = renderLinkButton("PROJECTS", 108, "repo");
-  const fb = renderLinkButton("FACEBOOK", 108, "external");
-  const divider = renderDivider();
+test("renderLinkButton and renderDivider render valid accessible dark and light SVGs", () => {
+  const samples = [
+    renderLinkButton("EMAIL", 86, "mail", "dark"),
+    renderLinkButton("EMAIL", 86, "mail", "light"),
+    renderLinkButton("PROJECTS", 108, "repo", "dark"),
+    renderLinkButton("FACEBOOK", 108, "external", "light"),
+    renderDivider("dark"),
+    renderDivider("light"),
+  ];
 
-  for (const svg of [mail, repo, fb, divider]) {
+  for (const svg of samples) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
     assert.match(svg, /role="img"/);
   }
-  assert.match(mail, /EMAIL/);
-  assert.match(repo, /PROJECTS/);
-  assert.match(fb, /FACEBOOK/);
 });
 
-test("updateReadmeHashes adds and updates banner cache-busting hashes idempotently", () => {
+test("updateReadmeHashes adds and updates cache-busting hashes idempotently for any asset", () => {
   const initial = [
-    `<source media="(max-width: 600px)" srcset="./assets/profile-header-mobile.svg" />`,
+    `<source srcset="./assets/profile-header-mobile.svg" />`,
     `<img src="./assets/profile-header.svg?v=000000000000" />`,
+    `<img src="./assets/section-overview-light.svg" />`,
   ].join("\n");
 
   const hashes = {
     "profile-header.svg": "abcdef123456",
     "profile-header-mobile.svg": "987654fedcba",
+    "section-overview-light.svg": "112233445566",
   };
 
   const once = updateReadmeHashes(initial, hashes);
   assert.match(once, /profile-header-mobile\.svg\?v=987654fedcba/);
   assert.match(once, /profile-header\.svg\?v=abcdef123456/);
+  assert.match(once, /section-overview-light\.svg\?v=112233445566/);
   assert.doesNotMatch(once, /\?v=.*\?v=/);
 
   const twice = updateReadmeHashes(once, hashes);
   assert.equal(twice, once);
 });
 
-test("buildAllAssets writes all assets and preserves an existing real 3D contribution chart", () => {
+test("buildAllAssets writes all 22 dark/light SVG assets and preserves an existing 3D chart", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-profile-"));
   try {
     fs.writeFileSync(
       path.join(tmpDir, "README.md"),
-      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/profile-header-mobile.svg" />\n`,
+      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/section-overview-light.svg" />\n`,
       "utf8"
     );
 
     const hashes = buildAllAssets(tmpDir);
-    const expectedFiles = [
-      "assets/profile-header.svg",
-      "assets/profile-header-mobile.svg",
-      "assets/section-overview.svg",
-      "assets/section-projects.svg",
-      "assets/section-stack.svg",
-      "assets/section-activity.svg",
-      "assets/link-email.svg",
-      "assets/link-projects.svg",
-      "assets/link-facebook.svg",
-      "assets/link-instagram.svg",
-      "assets/section-divider.svg",
-      "profile-3d-contrib/profile-compact.svg",
+    const bases = [
+      "profile-header",
+      "profile-header-mobile",
+      "section-overview",
+      "section-projects",
+      "section-stack",
+      "section-activity",
+      "link-email",
+      "link-projects",
+      "link-facebook",
+      "link-instagram",
+      "section-divider",
     ];
 
-    for (const rel of expectedFiles) {
-      const full = path.join(tmpDir, rel);
-      assert.ok(fs.existsSync(full), `Expected ${rel} to exist`);
-      const text = fs.readFileSync(full, "utf8");
-      assert.ok(text.startsWith("<svg ") && text.trimEnd().endsWith("</svg>"), `Invalid SVG in ${rel}`);
+    for (const base of bases) {
+      for (const suffix of ["", "-light"]) {
+        const rel = `assets/${base}${suffix}.svg`;
+        const full = path.join(tmpDir, rel);
+        assert.ok(fs.existsSync(full), `Expected ${rel} to exist`);
+        const text = fs.readFileSync(full, "utf8");
+        assert.ok(text.startsWith("<svg ") && text.trimEnd().endsWith("</svg>"), `Invalid SVG in ${rel}`);
+        assert.match(hashes[`${base}${suffix}.svg`], /^[0-9a-f]{12}$/);
+      }
     }
 
-    assert.match(hashes["profile-header.svg"], /^[0-9a-f]{12}$/);
-    assert.match(hashes["profile-header-mobile.svg"], /^[0-9a-f]{12}$/);
-
-    // Simulate GitHub Actions replacing the placeholder with a live chart
     const chartPath = path.join(tmpDir, "profile-3d-contrib/profile-compact.svg");
+    assert.ok(fs.existsSync(chartPath));
+
     const sentinel = `<svg xmlns="http://www.w3.org/2000/svg"><!-- live actions chart --></svg>\n`;
     fs.writeFileSync(chartPath, sentinel, "utf8");
-
     buildAllAssets(tmpDir);
     assert.equal(fs.readFileSync(chartPath, "utf8"), sentinel);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("parseGraphQLSnapshot deduplicates org/owned/pinned repos and renders valid dark & light snapshot cards", () => {
+  const mockGraphQL = {
+    data: {
+      user: {
+        login: "trngnguyn",
+        contributionsCollection: {
+          totalCommitContributions: 250,
+          totalPullRequestContributions: 34,
+          restrictedContributionsCount: 40,
+          contributionCalendar: { totalContributions: 390 },
+        },
+        repositories: {
+          nodes: [
+            {
+              nameWithOwner: "trngnguyn/trngnguyn",
+              languages: { edges: [{ size: 10000, node: { name: "JavaScript" } }] },
+            },
+          ],
+        },
+        repositoriesContributedTo: {
+          nodes: [
+            {
+              nameWithOwner: "OboxSTEAM/OboxSTEAM.API",
+              languages: { edges: [{ size: 600000, node: { name: "C#" } }] },
+            },
+          ],
+        },
+        pinnedItems: {
+          nodes: [
+            {
+              nameWithOwner: "OboxSTEAM/OboxSTEAM.API",
+              languages: { edges: [{ size: 600000, node: { name: "C#" } }] },
+            },
+            {
+              nameWithOwner: "OboxSTEAM/OboxSTEAM.FE",
+              languages: { edges: [{ size: 390000, node: { name: "TypeScript" } }] },
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  const snap = parseGraphQLSnapshot(mockGraphQL, "trngnguyn", "2026-12-15");
+  assert.equal(snap.metrics[0].value, "390");
+  assert.equal(snap.metrics[1].value, "290");
+  assert.equal(snap.metrics[2].value, "34");
+  assert.equal(snap.metrics[3].value, "3"); // deduplicated!
+  assert.equal(snap.languages[0].name, "C#");
+  assert.equal(snap.languages[0].pct, 60);
+  assert.equal(snap.languages[1].name, "TypeScript");
+  assert.equal(snap.languages[1].pct, 39);
+
+  const dark = renderSnapshotCard(snap, "dark");
+  const light = renderSnapshotCard(snap, "light");
+  for (const svg of [dark, light]) {
+    assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+    assert.match(svg, /viewBox="0 0 1200 240"/);
+    assert.match(svg, /390/);
+    assert.match(svg, /C#/);
+    assert.match(svg, /TypeScript/);
+  }
+  assert.match(dark, /#0B1117/i);
+  assert.match(light, /#F8FAFC/i);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-snap-"));
+  try {
+    fs.writeFileSync(
+      path.join(tmpDir, "README.md"),
+      `<img src="./assets/github-snapshot.svg" />\n<source srcset="./assets/github-snapshot-light.svg" />\n`,
+      "utf8"
+    );
+    const hashes = writeSnapshotAssets(snap, tmpDir);
+    assert.match(hashes["github-snapshot.svg"], /^[0-9a-f]{12}$/);
+    assert.match(hashes["github-snapshot-light.svg"], /^[0-9a-f]{12}$/);
+    const updatedReadme = fs.readFileSync(path.join(tmpDir, "README.md"), "utf8");
+    assert.match(updatedReadme, new RegExp(`github-snapshot\\.svg\\?v=${hashes["github-snapshot.svg"]}`));
+    assert.match(updatedReadme, new RegExp(`github-snapshot-light\\.svg\\?v=${hashes["github-snapshot-light.svg"]}`));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("normalizeLanguages falls back gracefully on empty map", () => {
+  assert.deepEqual(normalizeLanguages({}), [{ name: "C#", pct: 100 }]);
 });
 
 test("renderContribPlaceholder renders a valid blueprint placeholder SVG", () => {
@@ -158,7 +268,7 @@ test("renderContribPlaceholder renders a valid blueprint placeholder SVG", () =>
   assert.match(placeholder, /#38BDF8/i);
 });
 
-test("README references only existing local assets, matching banner hashes, and zero legacy third-party stat widgets", () => {
+test("README references only existing local assets, matching SHA-256 hashes on all assets, light/dark sources, and zero legacy widgets", () => {
   const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
 
   for (const banned of [
@@ -171,21 +281,25 @@ test("README references only existing local assets, matching banner hashes, and 
   }
 
   const localRefs = [...readme.matchAll(/(?:src|srcset)="\.\/([^"?]+)(?:\?v=([0-9a-f]+))?"/g)];
-  assert.ok(localRefs.length >= 10, "Expected README to reference generated local SVG assets");
+  assert.ok(localRefs.length >= 24, "Expected README to reference dark and light SVG assets");
 
   for (const [, relPath, versionHash] of localRefs) {
     const absPath = path.join(REPO_ROOT, relPath);
     assert.ok(fs.existsSync(absPath), `Referenced asset missing on disk: ./${relPath}`);
-    if (relPath === "assets/profile-header.svg" || relPath === "assets/profile-header-mobile.svg") {
+    if (relPath.startsWith("assets/") && relPath.endsWith(".svg")) {
       const actualHash = crypto.createHash("sha256").update(fs.readFileSync(absPath)).digest("hex").slice(0, 12);
       assert.equal(versionHash, actualHash, `Cache-busting hash mismatch for ./${relPath}`);
     }
   }
 
+  assert.match(readme, /prefers-color-scheme: light/);
+  assert.match(readme, /prefers-color-scheme: dark/);
+  assert.match(readme, /github-snapshot\.svg/);
+  assert.match(readme, /github-snapshot-light\.svg/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.API/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.FE/);
   assert.match(readme, /Nguyen Nhat Truong|Nhat Truong/);
-  assert.doesNotMatch(readme, /<h2><img src="\.\/assets\/section-/);
+  assert.doesNotMatch(readme, /<h2><img/);
   assert.doesNotMatch(readme, /logo=dotnet/);
 });
 
@@ -201,5 +315,8 @@ test("3D contribution config and GitHub Actions workflow are valid and aligned",
   assert.match(workflow, /yoshi389111\/github-profile-3d-contrib@v\d+\.\d+\.\d+/);
   assert.doesNotMatch(workflow, /github-profile-3d-contrib@latest/);
   assert.match(workflow, /SETTING_JSON:\s*conf\/profile-3d-contrib\.json/);
+  assert.match(workflow, /node scripts\/update-github-snapshot\.mjs/);
+  assert.match(workflow, /assets\/github-snapshot\.svg/);
+  assert.match(workflow, /assets\/github-snapshot-light\.svg/);
   assert.match(workflow, /profile-3d-contrib\/profile-compact\.svg/);
 });
