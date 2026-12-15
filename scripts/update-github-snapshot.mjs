@@ -28,6 +28,13 @@ query($login: String!) {
       restrictedContributionsCount
       contributionCalendar {
         totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+            contributionLevel
+          }
+        }
       }
     }
     repositories(first: 100, ownerAffiliations: [OWNER, COLLABORATOR], isFork: false) {
@@ -93,6 +100,66 @@ export function normalizeLanguages(langBytesMap, limit = 4) {
   return top;
 }
 
+const LEVEL_MAP = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
+
+export function summarizeCalendar(weeks) {
+  const flat = weeks.flat();
+  let totalContributions = 0;
+  let activeDays = 0;
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let peakDay = { date: "", count: 0 };
+
+  for (const day of flat) {
+    const count = Number(day.count) || 0;
+    totalContributions += count;
+    if (count > 0) {
+      activeDays += 1;
+      currentStreak += 1;
+      if (currentStreak > bestStreak) bestStreak = currentStreak;
+      if (count > peakDay.count) peakDay = { date: day.date, count };
+    } else {
+      currentStreak = 0;
+    }
+  }
+
+  return { totalContributions, activeDays, bestStreak, peakDay };
+}
+
+export function parsePublicContributionsHtml(html) {
+  const tooltipCounts = new Map();
+  for (const m of html.matchAll(/<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/gi)) {
+    const id = m[1];
+    const text = m[2].replace(/\s+/g, " ").trim();
+    const numMatch = text.match(/^([\d,]+)\s+contribution/i);
+    tooltipCounts.set(id, numMatch ? Number(numMatch[1].replaceAll(",", "")) : 0);
+  }
+
+  const days = [];
+  for (const m of html.matchAll(/<td\b[^>]*data-date="(\d{4}-\d{2}-\d{2})"[^>]*>/gi)) {
+    const tag = m[0];
+    const date = m[1];
+    const idMatch = tag.match(/\bid="([^"]+)"/i);
+    const levelMatch = tag.match(/\bdata-level="(\d)"/i);
+    const level = levelMatch ? Number(levelMatch[1]) : 0;
+    const count = idMatch && tooltipCounts.has(idMatch[1]) ? tooltipCounts.get(idMatch[1]) : level;
+    days.push({ date, count, level });
+  }
+
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  const weeks = [];
+  for (let i = 0; i < days.length; i += 7) {
+    weeks.push(days.slice(i, i + 7));
+  }
+  return weeks;
+}
+
 export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updatedAt = new Date().toISOString().slice(0, 10)) {
   const user = payload?.data?.user;
   if (!user) {
@@ -103,6 +170,14 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
   const totalContributions = cc.contributionCalendar?.totalContributions ?? 0;
   const commits = (cc.totalCommitContributions ?? 0) + (cc.restrictedContributionsCount ?? 0);
   const pullRequests = cc.totalPullRequestContributions ?? 0;
+
+  const weeks = (cc.contributionCalendar?.weeks || []).map((week) =>
+    (week.contributionDays || []).map((day) => ({
+      date: day.date,
+      count: Number(day.contributionCount) || 0,
+      level: LEVEL_MAP[day.contributionLevel] ?? 0,
+    }))
+  );
 
   const repoMap = new Map();
   const sources = [
@@ -128,6 +203,9 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
     }
   }
 
+  const languages = normalizeLanguages(langBytes, 4);
+  const summary = summarizeCalendar(weeks);
+
   return {
     username: user.login || username,
     updatedAt,
@@ -137,7 +215,17 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
       { label: "PULL REQUESTS", value: formatCount(pullRequests), sub: "Opened & reviewed" },
       { label: "ACTIVE REPOS", value: formatCount(repoMap.size), sub: "Owned & contributed" },
     ],
-    languages: normalizeLanguages(langBytes, 4),
+    languages,
+    calendar: {
+      username: user.login || username,
+      updatedAt,
+      totalContributions: totalContributions || summary.totalContributions,
+      activeDays: summary.activeDays,
+      bestStreak: summary.bestStreak,
+      peakDay: summary.peakDay,
+      languages,
+      weeks,
+    },
     sourceLabel: "GITHUB GRAPHQL · 12M WINDOW",
   };
 }
@@ -303,7 +391,22 @@ async function fetchViaPublicRest(username) {
     }
   }
 
+  let weeks = [];
+  try {
+    const htmlRes = await fetch(`https://github.com/users/${username}/contributions`, {
+      headers: { "User-Agent": "trngnguyn-profile-snapshot" },
+    });
+    if (htmlRes.ok) {
+      weeks = parsePublicContributionsHtml(await htmlRes.text());
+    }
+  } catch {
+    // Keep empty weeks if contributions fragment cannot be fetched
+  }
+
   const updatedAt = new Date().toISOString().slice(0, 10);
+  const languages = normalizeLanguages(langBytes, 4);
+  const summary = summarizeCalendar(weeks);
+
   return {
     username: user.login || username,
     updatedAt,
@@ -313,14 +416,26 @@ async function fetchViaPublicRest(username) {
       { label: "PUBLIC REPOS", value: formatCount(user.public_repos ?? 0), sub: "Personal account" },
       { label: "PRIMARY TRACK", value: ".NET 8", sub: "Backend C# & APIs" },
     ],
-    languages: normalizeLanguages(langBytes, 4),
+    languages,
+    calendar: {
+      username: user.login || username,
+      updatedAt,
+      totalContributions: summary.totalContributions,
+      activeDays: summary.activeDays,
+      bestStreak: summary.bestStreak,
+      peakDay: summary.peakDay,
+      languages,
+      weeks,
+    },
     sourceLabel: "PUBLIC REST · SYNCED ON ACTIONS",
   };
 }
 
 export function writeSnapshotAssets(snapshot, rootDir = DEFAULT_ROOT) {
   const assetsDir = path.join(rootDir, "assets");
+  const docsDir = path.join(rootDir, "docs");
   fs.mkdirSync(assetsDir, { recursive: true });
+  fs.mkdirSync(docsDir, { recursive: true });
 
   const outputs = {
     "github-snapshot.svg": renderSnapshotCard(snapshot, "dark"),
@@ -332,6 +447,14 @@ export function writeSnapshotAssets(snapshot, rootDir = DEFAULT_ROOT) {
     const filePath = path.join(assetsDir, name);
     fs.writeFileSync(filePath, `${content}\n`, "utf8");
     hashes[name] = computeShortHash(fs.readFileSync(filePath));
+  }
+
+  if (snapshot.calendar && Array.isArray(snapshot.calendar.weeks) && snapshot.calendar.weeks.length > 0) {
+    fs.writeFileSync(
+      path.join(docsDir, "contributions.json"),
+      `${JSON.stringify(snapshot.calendar, null, 2)}\n`,
+      "utf8"
+    );
   }
 
   const readmePath = path.join(rootDir, "README.md");

@@ -1,10 +1,10 @@
 <a href="https://github.com/trngnguyn?tab=repositories">
   <picture>
-    <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="./assets/profile-header-mobile-light.svg?v=f39eacf22423" />
-    <source media="(max-width: 600px)" srcset="./assets/profile-header-mobile.svg?v=cb0b0ed0a7ef" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/profile-header-light.svg?v=29b851d874d1" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-header.svg?v=4be0ea36343c" />
-    <img src="./assets/profile-header.svg?v=4be0ea36343c" width="100%" alt="Nguyen Nhat Truong — Backend .NET Developer, FPT University graduate in Ho Chi Minh City, Vietnam. Open to work." />
+    <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="./assets/profile-header-mobile-light.svg?v=95ca969273d0" />
+    <source media="(max-width: 600px)" srcset="./assets/profile-header-mobile.svg?v=6d4aea05590e" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/profile-header-light.svg?v=44ee96ebc8a7" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-header.svg?v=c9f20661351a" />
+    <img src="./assets/profile-header.svg?v=c9f20661351a" width="100%" alt="Nguyen Nhat Truong — Backend .NET Developer, FPT University graduate in Ho Chi Minh City, Vietnam. Open to work." />
   </picture>
 </a>
 
@@ -89,6 +89,15 @@
         <li><strong>Core Workflows:</strong> Enrollment &amp; seat-hold checkout (Stripe), session lifecycle, QR check-in, RBAC, and real-time SignalR updates.</li>
         <li><strong>Quality &amp; Testing:</strong> Built an in-memory Repository / <code>IUnitOfWork</code> test harness and service-level <code>xUnit</code> test suites.</li>
       </ul>
+      <details>
+        <summary><sub>View technical breakdown</sub></summary>
+        <ul>
+          <li>Implemented class selection, time-limited seat holds, abandonment/rebuy flows, class redelivery, and Stripe payment processing.</li>
+          <li>Built session lifecycle automation, QR check-in, schedule conflict validation, RBAC role rules, and real-time attendance &amp; submission notification payloads.</li>
+          <li>Developed role dashboards, paginated assignments/question banks, research milestone submissions, and skill management endpoints.</li>
+          <li>Authored unit tests and coverage setup across Auth, Account, Enrollment, Class/Session, Attendance, Assignment, Dashboard, and Research services.</li>
+        </ul>
+      </details>
       <p><code>.NET 8</code> <code>ASP.NET Core</code> <code>Clean Architecture</code> <code>PostgreSQL</code> <code>EF Core</code> <code>JWT</code> <code>SignalR</code> <code>Docker</code> <code>xUnit</code></p>
     </td>
   </tr>
@@ -116,9 +125,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=bd8b016d25c2" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=011396bafd39" />
-    <img src="./assets/stack-card.svg?v=011396bafd39" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=33984235ae4a" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=9b91db7f61c5" />
+    <img src="./assets/stack-card.svg?v=9b91db7f61c5" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
   </picture>
 </p>
 
@@ -132,14 +141,18 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=2d48159fd5b4" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=f1fb6dce727f" />
-    <img src="./assets/github-snapshot.svg?v=f1fb6dce727f" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=eccfd9ea503c" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=9aafb959288e" />
+    <img src="./assets/github-snapshot.svg?v=9aafb959288e" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
   </picture>
 </p>
 
 <p align="center">
-  <img src="./profile-3d-contrib/profile-compact.svg" width="88%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar" />
+  <a href="https://trngnguyn.github.io/trngnguyn/">
+    <img src="./profile-3d-contrib/profile-compact.svg" width="88%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar — click to open interactive 3D explorer" />
+  </a>
+  <br/>
+  <sub><a href="https://trngnguyn.github.io/trngnguyn/">↗ Open Interactive 3D Explorer</a> · Drag to rotate 360°, zoom &amp; hover any day</sub>
 </p>
 
 <p>

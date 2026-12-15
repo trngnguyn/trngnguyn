@@ -13,6 +13,7 @@ import {
   ntMonogram,
   updateReadmeHashes,
 } from "./theme.mjs";
+import { renderTechIcon } from "./tech-icons.mjs";
 
 export { escapeXml, updateReadmeHashes };
 
@@ -58,9 +59,9 @@ function renderDesktopArchDiagram(t) {
       const arrowY = ly + 56;
       let connector = "";
       if (idx === 0 || idx === 1) {
-        connector = `<path d="M${x + 214} ${arrowY}V${arrowY + 14}M${x + 210} ${arrowY + 10}L${x + 214} ${arrowY + 15}L${x + 218} ${arrowY + 10}" stroke="${t.accent}" stroke-width="1.4" fill="none"/>`;
+        connector = `<path class="arch-arrow arch-arrow-${idx + 1}" d="M${x + 214} ${arrowY}V${arrowY + 14}M${x + 210} ${arrowY + 10}L${x + 214} ${arrowY + 15}L${x + 218} ${arrowY + 10}" stroke="${t.accent}" stroke-width="1.6" fill="none"/>`;
       } else if (idx === 2) {
-        connector = `<path d="M${x + 214} ${arrowY + 15}V${arrowY + 1}M${x + 210} ${arrowY + 5}L${x + 214} ${arrowY}L${x + 218} ${arrowY + 5}" stroke="${t.accent}" stroke-width="1.4" fill="none"/>`;
+        connector = `<path class="arch-arrow arch-arrow-3" d="M${x + 214} ${arrowY + 15}V${arrowY + 1}M${x + 210} ${arrowY + 5}L${x + 214} ${arrowY}L${x + 218} ${arrowY + 5}" stroke="${t.accent}" stroke-width="1.6" fill="none"/>`;
       }
       return `<g>
   <rect x="${x + 20}" y="${ly}" width="${w - 40}" height="56" rx="3" fill="${bg}" stroke="${border}" stroke-width="${layer.highlight ? "1.5" : "1"}"/>
@@ -127,7 +128,28 @@ export function renderBanner({ mobile = false, theme = "dark" } = {}) {
   const w = mobile ? 720 : 1200;
   const h = mobile ? 580 : 460;
 
-  const commonDefs = `<defs>
+  const commonDefs = `<style>
+  @keyframes status-pulse {
+    0%, 100% { opacity: 0.22; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.45); }
+  }
+  @keyframes flow-blink {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .status-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: status-pulse 2.6s ease-in-out infinite;
+  }
+  .arch-arrow { animation: flow-blink 2.4s ease-in-out infinite; }
+  .arch-arrow-2 { animation-delay: 0.6s; }
+  .arch-arrow-3 { animation-delay: 1.2s; }
+  @media (prefers-reduced-motion: reduce) {
+    .status-ring, .arch-arrow { animation: none; }
+  }
+</style>
+<defs>
   <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
     <path d="M40 0H0V40" fill="none" stroke="${t.grid}" stroke-width="1"/>
   </pattern>
@@ -157,7 +179,7 @@ ${monoText("BACKEND .NET DEVELOPER", 48, 278, 21, t.accent, 'letter-spacing="2.2
 ${monoText("ASP.NET CORE · CLEAN ARCHITECTURE · REST APIs · DOCKER", 48, 310, 13, t.muted, 'letter-spacing="0.8"')}
 <line x1="48" y1="362" x2="684" y2="362" stroke="${t.line}" stroke-width="1"/>
 <line x1="48" y1="362" x2="178" y2="362" stroke="${t.accent}" stroke-width="2.5"/>
-<circle cx="56" cy="400" r="9" fill="${t.status}" fill-opacity="0.22"/>
+<circle class="status-ring" cx="56" cy="400" r="9" fill="${t.status}" fill-opacity="0.22"/>
 <circle cx="56" cy="400" r="4.5" fill="${t.status}"/>
 ${monoText("OPEN TO WORK — BACKEND .NET FRESHER", 74, 405, 13, t.text, 'letter-spacing="1.1"')}
 ${renderDesktopArchDiagram(t)}
@@ -184,7 +206,7 @@ ${monoText("ASP.NET CORE · CLEAN ARCHITECTURE · DOCKER", 36, 294, 13, t.muted,
 ${renderMobileArchStrip(t)}
 <line x1="36" y1="504" x2="684" y2="504" stroke="${t.line}" stroke-width="1"/>
 <line x1="36" y1="504" x2="176" y2="504" stroke="${t.accent}" stroke-width="2.5"/>
-<circle cx="46" cy="540" r="9" fill="${t.status}" fill-opacity="0.22"/>
+<circle class="status-ring" cx="46" cy="540" r="9" fill="${t.status}" fill-opacity="0.22"/>
 <circle cx="46" cy="540" r="4.5" fill="${t.status}"/>
 ${monoText("OPEN TO WORK — BACKEND .NET FRESHER", 64, 545, 13, t.text, 'letter-spacing="1"')}
 </svg>`;
@@ -287,29 +309,29 @@ export function renderStackCard(theme = "dark") {
           ? `<line x1="20" y1="${ry + rowHeight}" x2="${w - 20}" y2="${ry + rowHeight}" stroke="${t.line}" stroke-width="1"/>`
           : "";
 
-      let cursorX = 258;
+      let cursorX = 248;
       const pills = row.items
         .map((item) => {
-          const pillW = Math.round(item.name.length * 9.7 + 38);
+          const pillW = Math.round(item.name.length * 9.3 + 46);
           const pillH = 38;
           const pillY = midY - pillH / 2;
           const fill = item.primary ? t.accentBg : t.panelAlt;
           const stroke = item.primary ? t.accentDim : t.line;
-          const dotFill = item.primary ? t.accent : t.subtle;
+          const iconColor = item.primary ? t.accent : t.muted;
           const textFill = item.primary ? t.text : t.muted;
           const svg = `<g>
     <rect x="${cursorX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
-    <rect x="${cursorX + 11}" y="${pillY + 15.5}" width="7" height="7" rx="1.5" fill="${dotFill}"/>
-    ${monoText(item.name, cursorX + 26, pillY + 24.5, 16, textFill)}
+    ${renderTechIcon(item.name, cursorX + 10, pillY + 10, 18, iconColor)}
+    ${monoText(item.name, cursorX + 34, pillY + 24.5, 15.5, textFill)}
   </g>`;
-          cursorX += pillW + 9;
+          cursorX += pillW + 8;
           return svg;
         })
         .join("\n");
 
       return `<g>
   <rect x="24" y="${midY - 11}" width="4" height="22" rx="1" fill="${t.accent}"/>
-  ${monoText(row.category, 40, midY + 6, 16.5, t.text, 'letter-spacing="1"')}
+  ${monoText(row.category, 38, midY + 6, 16, t.text, 'letter-spacing="1"')}
   ${pills}
   ${divider}
 </g>`;
@@ -323,7 +345,7 @@ export function renderStackCard(theme = "dark") {
 <desc id="stack-desc">${escapeXml(desc)}</desc>
 <rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
-<line x1="236" y1="16" x2="236" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
+<line x1="226" y1="16" x2="226" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
 ${renderedRows}
 </svg>`;
 }

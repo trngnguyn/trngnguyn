@@ -21,9 +21,12 @@ import {
 import {
   normalizeLanguages,
   parseGraphQLSnapshot,
+  parsePublicContributionsHtml,
+  summarizeCalendar,
   renderSnapshotCard,
   writeSnapshotAssets,
 } from "./update-github-snapshot.mjs";
+import { hasTechIcon } from "./tech-icons.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -63,6 +66,8 @@ test("renderBanner produces desktop (1200x460) and mobile (720x580) in both dark
     assert.match(svg, /NGUYEN NHAT TRUONG/);
     assert.match(svg, /BACKEND \.NET DEVELOPER/);
     assert.match(svg, /OPEN TO WORK/);
+    assert.match(svg, /@keyframes status-pulse/);
+    assert.match(svg, /prefers-reduced-motion: reduce/);
     assert.match(svg, /aria-labelledby="title desc"/);
     assert.match(svg, /aria-label="NHAT TRUONG"/);
   }
@@ -128,28 +133,47 @@ test("updateReadmeHashes adds and updates cache-busting hashes idempotently for 
   assert.equal(twice, once);
 });
 
-test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrices with readable typography", () => {
+test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrices with vector logos", () => {
   const dark = renderStackCard("dark");
   const light = renderStackCard("light");
+
+  const expectedTechs = [
+    "C#",
+    ".NET 8",
+    "ASP.NET Core",
+    "EF Core",
+    "REST APIs",
+    "Clean Architecture",
+    "Java",
+    "SQL Server",
+    "PostgreSQL",
+    "JWT",
+    "Docker",
+    "Git",
+    "GitHub Actions",
+    "HTML5",
+    "CSS3",
+    "Bootstrap",
+    "React Native (Basic)",
+    "WinForms",
+  ];
+
+  for (const tech of expectedTechs) {
+    assert.ok(hasTechIcon(tech), `Missing dedicated vector icon for ${tech}`);
+  }
 
   for (const svg of [dark, light]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
     assert.match(svg, /viewBox="0 0 1200 288"/);
-    assert.match(svg, /font-size="16"/);
+    assert.match(svg, /font-size="15\.5"/);
+    assert.match(svg, /scale\(0\.7500\)/);
     assert.match(svg, /aria-labelledby="stack-title stack-desc"/);
     for (const label of [
       "BACKEND",
       "DATA &amp; AUTH",
       "DEVOPS &amp; TOOLS",
       "WEB &amp; MOBILE",
-      "C#",
-      ".NET 8",
-      "ASP.NET Core",
-      "Clean Architecture",
-      "SQL Server",
-      "PostgreSQL",
-      "Docker",
-      "React Native (Basic)",
+      ...expectedTechs,
     ]) {
       assert.ok(svg.includes(label), `Missing stack label: ${label}`);
     }
@@ -288,6 +312,36 @@ test("parseGraphQLSnapshot deduplicates org/owned/pinned repos and renders valid
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test("parsePublicContributionsHtml and summarizeCalendar compute streaks and peak day accurately", () => {
+  const sampleHtml = `
+    <td id="day-0" data-date="2026-08-27" data-level="2"></td>
+    <td id="day-1" data-date="2026-08-28" data-level="4"></td>
+    <td id="day-2" data-date="2026-08-29" data-level="0"></td>
+    <tool-tip for="day-0">4 contributions on August 27th.</tool-tip>
+    <tool-tip for="day-1">15 contributions on August 28th.</tool-tip>
+    <tool-tip for="day-2">No contributions on August 29th.</tool-tip>
+  `;
+  const weeks = parsePublicContributionsHtml(sampleHtml);
+  const summary = summarizeCalendar(weeks);
+  assert.equal(summary.totalContributions, 19);
+  assert.equal(summary.activeDays, 2);
+  assert.equal(summary.bestStreak, 2);
+  assert.deepEqual(summary.peakDay, { date: "2026-08-28", count: 15 });
+});
+
+test("interactive 3D explorer page and calendar JSON exist and are linked from README", () => {
+  const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  assert.match(readme, /https:\/\/trngnguyn\.github\.io\/trngnguyn\//);
+  assert.match(readme, /<details>/);
+
+  const explorerHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf8");
+  assert.match(explorerHtml, /OrbitControls/);
+  assert.match(explorerHtml, /fetch\("\.\/contributions\.json"\)/);
+
+  const calendar = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "docs/contributions.json"), "utf8"));
+  assert.ok(Array.isArray(calendar.weeks) && calendar.weeks.length >= 50);
 });
 
 test("normalizeLanguages falls back gracefully on empty map", () => {

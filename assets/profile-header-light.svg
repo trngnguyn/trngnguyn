@@ -1,6 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
 <title id="title">Nguyen Nhat Truong — Backend .NET Developer</title>
 <desc id="desc">Systems Blueprint profile banner for Nguyen Nhat Truong (trngnguyn), Backend .NET Fresher and FPT University graduate in Ho Chi Minh City, Vietnam.</desc>
+<style>
+  @keyframes status-pulse {
+    0%, 100% { opacity: 0.22; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.45); }
+  }
+  @keyframes flow-blink {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .status-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: status-pulse 2.6s ease-in-out infinite;
+  }
+  .arch-arrow { animation: flow-blink 2.4s ease-in-out infinite; }
+  .arch-arrow-2 { animation-delay: 0.6s; }
+  .arch-arrow-3 { animation-delay: 1.2s; }
+  @media (prefers-reduced-motion: reduce) {
+    .status-ring, .arch-arrow { animation: none; }
+  }
+</style>
 <defs>
   <pattern id="bp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
     <path d="M40 0H0V40" fill="none" stroke="#E2E8F0" stroke-width="1"/>
@@ -33,7 +54,7 @@
 <text x="48" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#475569" letter-spacing="0.8">ASP.NET CORE · CLEAN ARCHITECTURE · REST APIs · DOCKER</text>
 <line x1="48" y1="362" x2="684" y2="362" stroke="#CBD5E1" stroke-width="1"/>
 <line x1="48" y1="362" x2="178" y2="362" stroke="#0284C7" stroke-width="2.5"/>
-<circle cx="56" cy="400" r="9" fill="#059669" fill-opacity="0.22"/>
+<circle class="status-ring" cx="56" cy="400" r="9" fill="#059669" fill-opacity="0.22"/>
 <circle cx="56" cy="400" r="4.5" fill="#059669"/>
 <text x="74" y="405" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#0F172A" letter-spacing="1.1">OPEN TO WORK — BACKEND .NET FRESHER</text>
 <g>
@@ -50,7 +71,7 @@
   <text x="768" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#0284C7" text-anchor="middle">01</text>
   <text x="794" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#0F172A" letter-spacing="1.1">API</text>
   <text x="794" y="141" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569">Controllers · JWT · SignalR · Swagger</text>
-  <path d="M938 154V168M934 164L938 169L942 164" stroke="#0284C7" stroke-width="1.4" fill="none"/>
+  <path class="arch-arrow arch-arrow-1" d="M938 154V168M934 164L938 169L942 164" stroke="#0284C7" stroke-width="1.6" fill="none"/>
 </g>
 <g>
   <rect x="744" y="170" width="388" height="56" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
@@ -58,7 +79,7 @@
   <text x="768" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#0284C7" text-anchor="middle">02</text>
   <text x="794" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#0F172A" letter-spacing="1.1">APPLICATION</text>
   <text x="794" y="213" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569">Services · Use Cases · DTOs · Validation</text>
-  <path d="M938 226V240M934 236L938 241L942 236" stroke="#0284C7" stroke-width="1.4" fill="none"/>
+  <path class="arch-arrow arch-arrow-2" d="M938 226V240M934 236L938 241L942 236" stroke="#0284C7" stroke-width="1.6" fill="none"/>
 </g>
 <g>
   <rect x="744" y="242" width="388" height="56" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
@@ -66,7 +87,7 @@
   <text x="768" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11" fill="#FFFFFF" text-anchor="middle">03</text>
   <text x="794" y="267" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="13" fill="#0284C7" letter-spacing="1.1">DOMAIN</text>
   <text x="794" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569">Entities · Business Rules · Interfaces</text>
-  <path d="M938 313V299M934 303L938 298L942 303" stroke="#0284C7" stroke-width="1.4" fill="none"/>
+  <path class="arch-arrow arch-arrow-3" d="M938 313V299M934 303L938 298L942 303" stroke="#0284C7" stroke-width="1.6" fill="none"/>
 </g>
 <g>
   <rect x="744" y="314" width="388" height="56" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>

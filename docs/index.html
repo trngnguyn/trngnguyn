@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nguyen Nhat Truong (@trngnguyn) — Interactive 3D Contributions</title>
+  <meta name="description" content="Interactive 3D GitHub contribution explorer for Nguyen Nhat Truong (trngnguyn), Backend .NET Developer." />
+  <style>
+    :root {
+      --bg: #0b1117;
+      --panel: #111a24;
+      --panel-alt: #0f1722;
+      --line: #1f2d3d;
+      --text: #edf2f7;
+      --muted: #8b9bb0;
+      --subtle: #64748b;
+      --accent: #38bdf8;
+      --accent-bg: #0d2234;
+      --on-accent: #0b1117;
+      --status: #34d399;
+      --c0: #16202c;
+      --c1: #0c4a6e;
+      --c2: #0284c7;
+      --c3: #38bdf8;
+      --c4: #bae6fd;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-alt: #f1f5f9;
+      --line: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #0284c7;
+      --accent-bg: #e0f2fe;
+      --on-accent: #ffffff;
+      --status: #059669;
+      --c0: #e2e8f0;
+      --c1: #bae6fd;
+      --c2: #38bdf8;
+      --c3: #0284c7;
+      --c4: #0c4a6e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 4px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel-alt);
+      color: var(--text);
+      font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.8px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .btn:hover, .btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      z-index: 10;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 10px 14px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .kpi:first-child .kpi-value { color: var(--accent); }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    main {
+      position: relative;
+      flex: 1;
+      min-height: 460px;
+      width: 100%;
+    }
+
+    #stage {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      display: block;
+      cursor: grab;
+    }
+
+    #stage:active { cursor: grabbing; }
+
+    .controls-overlay {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .legend-overlay {
+      position: absolute;
+      right: 20px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+      z-index: 5;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      border: 1px solid var(--line);
+    }
+
+    .hint {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      padding: 6px 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font-size: 10.5px;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -125%);
+      transition: opacity 100ms ease;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+      min-width: 170px;
+    }
+
+    #tooltip.visible { opacity: 1; }
+
+    .tt-date { font-size: 11px; color: var(--muted); }
+    .tt-count { font-size: 15px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .tt-level { font-size: 10px; color: var(--subtle); margin-top: 2px; letter-spacing: 0.7px; }
+
+    @media (max-width: 780px) {
+      .kpi-bar { grid-template-columns: repeat(2, 1fr); padding: 12px 14px; }
+      header { padding: 12px 14px; }
+      .hint { display: none; }
+      .legend-overlay { display: none; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="monogram" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="30" height="30" fill="var(--on-accent)">
+          <path d="M11 78V22H22L42 57V22H53V78H42L22 43V78Z"/>
+          <path d="M57 22H89V33H78.5V78H67.5V33H57Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">NGUYEN NHAT TRUONG // 3D CONTRIBUTIONS</div>
+        <div class="brand-sub" id="updated-sub">SYSTEMS BLUEPRINT · LOADING LIVE TELEMETRY...</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="theme-toggle" type="button">THEME</button>
+      <a class="btn" href="https://github.com/trngnguyn">GITHUB PROFILE</a>
+      <a class="btn" href="https://github.com/OboxSTEAM/OboxSTEAM.API">OBOXSTEAM.API</a>
+      <a class="btn" href="mailto:nguyenhattruong6200@gmail.com">EMAIL</a>
+    </div>
+  </header>
+
+  <section class="kpi-bar" aria-label="Contribution summary">
+    <div class="kpi">
+      <div class="kpi-label">TOTAL CONTRIBUTIONS</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">Last 12 months</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">ACTIVE DAYS</div>
+      <div class="kpi-value" id="kpi-active">—</div>
+      <div class="kpi-sub">Days with commits / PRs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">BEST STREAK</div>
+      <div class="kpi-value" id="kpi-streak">—</div>
+      <div class="kpi-sub">Consecutive active days</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">PEAK DAY</div>
+      <div class="kpi-value" id="kpi-peak">—</div>
+      <div class="kpi-sub" id="kpi-peak-date">—</div>
+    </div>
+  </section>
+
+  <main>
+    <div class="hint">Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Hover any bar for daily details</div>
+    <canvas id="stage"></canvas>
+
+    <div class="controls-overlay" role="toolbar" aria-label="Camera views">
+      <button class="btn active" data-view="iso" type="button">ISOMETRIC</button>
+      <button class="btn" data-view="top" type="button">TOP</button>
+      <button class="btn" data-view="front" type="button">FRONT</button>
+      <button class="btn active" id="orbit-toggle" type="button">AUTO-ORBIT: ON</button>
+    </div>
+
+    <div class="legend-overlay" aria-label="Contribution intensity legend">
+      <span>LESS</span>
+      <span class="swatch" style="background: var(--c0)"></span>
+      <span class="swatch" style="background: var(--c1)"></span>
+      <span class="swatch" style="background: var(--c2)"></span>
+      <span class="swatch" style="background: var(--c3)"></span>
+      <span class="swatch" style="background: var(--c4)"></span>
+      <span>MORE</span>
+    </div>
+  </main>
+
+  <div id="tooltip" role="status" aria-live="polite">
+    <div class="tt-date" id="tt-date"></div>
+    <div class="tt-count" id="tt-count"></div>
+    <div class="tt-level" id="tt-level"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const PALETTES = {
+      dark: {
+        bg: 0x0b1117,
+        plate: 0x111a24,
+        gridMain: 0x1f2d3d,
+        gridSub: 0x16202c,
+        levels: [0x16202c, 0x0c4a6e, 0x0284c7, 0x38bdf8, 0xbae6fd],
+        highlight: 0x34d399,
+      },
+      light: {
+        bg: 0xf8fafc,
+        plate: 0xffffff,
+        gridMain: 0xcbd5e1,
+        gridSub: 0xe2e8f0,
+        levels: [0xe2e8f0, 0xbae6fd, 0x38bdf8, 0x0284c7, 0x0c4a6e],
+        highlight: 0x059669,
+      },
+    };
+
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    let currentTheme = prefersLight ? "light" : "dark";
+    document.documentElement.dataset.theme = currentTheme;
+
+    const themeBtn = document.getElementById("theme-toggle");
+    const syncThemeLabel = () => {
+      themeBtn.textContent = currentTheme === "dark" ? "LIGHT MODE" : "DARK MODE";
+    };
+    syncThemeLabel();
+
+    const response = await fetch("./contributions.json");
+    const data = await response.json();
+
+    document.getElementById("kpi-total").textContent = (data.totalContributions ?? 0).toLocaleString("en-US");
+    document.getElementById("kpi-active").textContent = String(data.activeDays ?? 0);
+    document.getElementById("kpi-streak").textContent = `${data.bestStreak ?? 0}d`;
+    document.getElementById("kpi-peak").textContent = String(data.peakDay?.count ?? 0);
+    document.getElementById("kpi-peak-date").textContent = data.peakDay?.date || "—";
+    document.getElementById("updated-sub").textContent =
+      `@${data.username || "trngnguyn"} · AUTO-SYNCED ${data.updatedAt || ""} UTC`;
+
+    const canvas = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 16;
+    controls.maxDistance = 95;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+    scene.add(ambientLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+    keyLight.position.set(28, 46, 26);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    rimLight.position.set(-28, 18, -22);
+    scene.add(rimLight);
+
+    const weeks = Array.isArray(data.weeks) ? data.weeks : [];
+    const numWeeks = Math.max(weeks.length, 1);
+    const cellStep = 0.95;
+    const barSize = 0.76;
+    const offsetX = ((numWeeks - 1) * cellStep) / 2;
+    const offsetZ = (6 * cellStep) / 2;
+
+    const plateGeom = new THREE.BoxGeometry(numWeeks * cellStep + 2.4, 0.5, 7 * cellStep + 2.4);
+    const plateMat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.12 });
+    const plate = new THREE.Mesh(plateGeom, plateMat);
+    plate.position.y = -0.25;
+    scene.add(plate);
+
+    let gridHelper = null;
+    const barGeom = new THREE.BoxGeometry(barSize, 1, barSize);
+    const bars = [];
+    const maxCount = Math.max(1, ...weeks.flat().map((d) => d.count || 0));
+
+    weeks.forEach((week, wi) => {
+      week.forEach((day, di) => {
+        const count = Number(day.count) || 0;
+        const level = Math.min(4, Math.max(0, Number(day.level) || 0));
+        const targetHeight = count === 0 ? 0.16 : 0.45 + Math.pow(count / maxCount, 0.75) * 6.8;
+        const mat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.18 });
+        const mesh = new THREE.Mesh(barGeom, mat);
+        mesh.position.set(wi * cellStep - offsetX, 0.01, di * cellStep - offsetZ);
+        mesh.scale.y = 0.01;
+        mesh.userData = { date: day.date, count, level, targetHeight, weekIdx: wi };
+        scene.add(mesh);
+        bars.push(mesh);
+      });
+    });
+
+    function applyTheme(theme) {
+      const p = PALETTES[theme];
+      scene.background = new THREE.Color(p.bg);
+      plateMat.color.setHex(p.plate);
+      if (gridHelper) scene.remove(gridHelper);
+      gridHelper = new THREE.GridHelper(Math.max(numWeeks, 54), Math.max(numWeeks, 54), p.gridMain, p.gridSub);
+      gridHelper.position.y = -0.52;
+      scene.add(gridHelper);
+      for (const bar of bars) {
+        bar.material.color.setHex(p.levels[bar.userData.level]);
+      }
+    }
+    applyTheme(currentTheme);
+
+    themeBtn.addEventListener("click", () => {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = currentTheme;
+      syncThemeLabel();
+      applyTheme(currentTheme);
+    });
+
+    const VIEWS = {
+      iso: { pos: [34, 28, 36], target: [0, 1.5, 0] },
+      top: { pos: [0, 56, 0.01], target: [0, 0, 0] },
+      front: { pos: [0, 14, 48], target: [0, 1.8, 0] },
+    };
+
+    let camAnim = null;
+    function moveCamera(viewKey) {
+      const v = VIEWS[viewKey];
+      if (!v) return;
+      camAnim = {
+        start: performance.now(),
+        duration: 550,
+        fromPos: camera.position.clone(),
+        toPos: new THREE.Vector3(...v.pos),
+        fromTarget: controls.target.clone(),
+        toTarget: new THREE.Vector3(...v.target),
+      };
+      document.querySelectorAll("[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === viewKey);
+      });
+    }
+
+    camera.position.set(...VIEWS.iso.pos);
+    controls.target.set(...VIEWS.iso.target);
+    controls.update();
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => moveCamera(btn.dataset.view));
+    });
+
+    const orbitBtn = document.getElementById("orbit-toggle");
+    orbitBtn.addEventListener("click", () => {
+      controls.autoRotate = !controls.autoRotate;
+      orbitBtn.classList.toggle("active", controls.autoRotate);
+      orbitBtn.textContent = `AUTO-ORBIT: ${controls.autoRotate ? "ON" : "OFF"}`;
+    });
+
+    canvas.addEventListener("pointerdown", () => {
+      if (controls.autoRotate) {
+        controls.autoRotate = false;
+        orbitBtn.classList.remove("active");
+        orbitBtn.textContent = "AUTO-ORBIT: OFF";
+      }
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-9, -9);
+    const tooltip = document.getElementById("tooltip");
+    const ttDate = document.getElementById("tt-date");
+    const ttCount = document.getElementById("tt-count");
+    const ttLevel = document.getElementById("tt-level");
+    let hovered = null;
+
+    function formatDate(iso) {
+      const d = new Date(`${iso}T00:00:00Z`);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString("en-US", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      });
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(bars, false);
+      const hit = hits.length > 0 ? hits[0].object : null;
+
+      if (hovered && hovered !== hit) {
+        hovered.material.color.setHex(PALETTES[currentTheme].levels[hovered.userData.level]);
+      }
+
+      hovered = hit;
+      if (hovered) {
+        hovered.material.color.setHex(PALETTES[currentTheme].highlight);
+        const { date, count, level } = hovered.userData;
+        ttDate.textContent = formatDate(date);
+        ttCount.textContent = `${count} ${count === 1 ? "contribution" : "contributions"}`;
+        ttLevel.textContent = `INTENSITY LEVEL ${level} / 4`;
+        tooltip.style.left = `${e.clientX}px`;
+        tooltip.style.top = `${e.clientY}px`;
+        tooltip.classList.add("visible");
+        canvas.style.cursor = "pointer";
+      } else {
+        tooltip.classList.remove("visible");
+        canvas.style.cursor = "grab";
+      }
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      if (hovered) {
+        hovered.material.color.setHex(PALETTES[currentTheme].levels[hovered.userData.level]);
+        hovered = null;
+      }
+      tooltip.classList.remove("visible");
+    });
+
+    function resize() {
+      const parent = canvas.parentElement;
+      const w = parent.clientWidth;
+      const h = Math.max(460, parent.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const startTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed < 2.2) {
+        for (const bar of bars) {
+          const delay = (bar.userData.weekIdx / numWeeks) * 0.65;
+          const p = Math.min(1, Math.max(0, (elapsed - delay) / 0.7));
+          const eased = 1 - Math.pow(1 - p, 3);
+          const h = Math.max(0.02, bar.userData.targetHeight * eased);
+          bar.scale.y = h;
+          bar.position.y = h / 2;
+        }
+      }
+
+      if (camAnim) {
+        const t = Math.min(1, (now - camAnim.start) / camAnim.duration);
+        const e = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
+        controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, e);
+        if (t >= 1) camAnim = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
