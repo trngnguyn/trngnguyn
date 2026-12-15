@@ -10,63 +10,63 @@
 <line x1="0" y1="40" x2="1200" y2="40" stroke="#1F2D3D"/>
 <circle cx="22" cy="20" r="4" fill="#38BDF8"/>
 <text x="36" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11.5" fill="#EDF2F7" letter-spacing="1.2">GITHUB SNAPSHOT // @trngnguyn</text>
-<text x="1176" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" text-anchor="end" letter-spacing="0.8">PUBLIC REST · SYNCED ON ACTIONS · UPDATED 2026-12-14 UTC</text>
+<text x="1176" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" text-anchor="end" letter-spacing="0.8">GITHUB GRAPHQL · 12M WINDOW · UPDATED 2026-12-15 UTC</text>
 <g>
   <rect x="28" y="58" width="282" height="72" rx="3" fill="#0D2234" stroke="#38BDF8"/>
   <rect x="29" y="72" width="3" height="44" rx="1" fill="#38BDF8"/>
-  <text x="44" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">COMMITS (PUBLIC)</text>
-  <text x="44" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#38BDF8" letter-spacing="0.5">279</text>
-  <text x="296" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Across tracked repos</text>
+  <text x="44" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">CONTRIBUTIONS (1Y)</text>
+  <text x="44" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#38BDF8" letter-spacing="0.5">356</text>
+  <text x="296" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Public &amp; org activity</text>
 </g>
 <g>
   <rect x="324" y="58" width="282" height="72" rx="3" fill="#0F1722" stroke="#1F2D3D"/>
   <rect x="325" y="72" width="3" height="44" rx="1" fill="#38BDF8"/>
-  <text x="340" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">ACTIVE REPOS</text>
-  <text x="340" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">5</text>
-  <text x="592" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Owned &amp; OboxSTEAM</text>
+  <text x="340" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">COMMITS (1Y)</text>
+  <text x="340" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">274</text>
+  <text x="592" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Authored across repos</text>
 </g>
 <g>
   <rect x="28" y="142" width="282" height="72" rx="3" fill="#0F1722" stroke="#1F2D3D"/>
   <rect x="29" y="156" width="3" height="44" rx="1" fill="#38BDF8"/>
-  <text x="44" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">PUBLIC REPOS</text>
-  <text x="44" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">3</text>
-  <text x="296" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Personal account</text>
+  <text x="44" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">PULL REQUESTS</text>
+  <text x="44" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">78</text>
+  <text x="296" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Opened &amp; reviewed</text>
 </g>
 <g>
   <rect x="324" y="142" width="282" height="72" rx="3" fill="#0F1722" stroke="#1F2D3D"/>
   <rect x="325" y="156" width="3" height="44" rx="1" fill="#38BDF8"/>
-  <text x="340" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">PRIMARY TRACK</text>
-  <text x="340" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">.NET 8</text>
-  <text x="592" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Backend C# &amp; APIs</text>
+  <text x="340" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#8B9BB0" letter-spacing="1">ACTIVE REPOS</text>
+  <text x="340" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#EDF2F7" letter-spacing="0.5">7</text>
+  <text x="592" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Owned &amp; contributed</text>
 </g>
 <rect x="634" y="58" width="538" height="156" rx="3" fill="#111A24" stroke="#1F2D3D"/>
 <text x="656" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11.5" fill="#EDF2F7" letter-spacing="1.2">PRIMARY LANGUAGES</text>
 <text x="1148" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end" letter-spacing="0.7">OWNED &amp; CONTRIBUTED REPOS</text>
 <rect x="656" y="104" width="492" height="14" rx="3" fill="#0F1722"/>
 <g clip-path="url(#lang-bar-clip)">
-    <rect x="656" y="104" width="253" height="14" fill="#38BDF8"/>
-    <rect x="909" y="104" width="202" height="14" fill="#818CF8"/>
-    <rect x="1111" y="104" width="33" height="14" fill="#34D399"/>
-    <rect x="1144" y="104" width="4" height="14" fill="#F59E0B"/>
+    <rect x="656" y="104" width="268" height="14" fill="#38BDF8"/>
+    <rect x="924" y="104" width="189" height="14" fill="#818CF8"/>
+    <rect x="1113" y="104" width="32" height="14" fill="#34D399"/>
+    <rect x="1145" y="104" width="3" height="14" fill="#F59E0B"/>
 </g>
 <g>
   <rect x="656" y="136" width="10" height="10" rx="2" fill="#38BDF8"/>
   <text x="674" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#EDF2F7">C#</text>
-  <text x="888" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">51.0%</text>
+  <text x="888" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">53.9%</text>
 </g>
 <g>
   <rect x="908" y="136" width="10" height="10" rx="2" fill="#818CF8"/>
   <text x="926" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#EDF2F7">TypeScript</text>
-  <text x="1140" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">40.7%</text>
+  <text x="1140" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">38.0%</text>
 </g>
 <g>
   <rect x="656" y="168" width="10" height="10" rx="2" fill="#34D399"/>
   <text x="674" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#EDF2F7">JavaScript</text>
-  <text x="888" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">6.6%</text>
+  <text x="888" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">6.4%</text>
 </g>
 <g>
   <rect x="908" y="168" width="10" height="10" rx="2" fill="#F59E0B"/>
   <text x="926" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#EDF2F7">Python</text>
-  <text x="1140" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">0.8%</text>
+  <text x="1140" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#8B9BB0" text-anchor="end">0.7%</text>
 </g>
 </svg>
