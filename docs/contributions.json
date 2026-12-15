@@ -11,19 +11,19 @@
   "languages": [
     {
       "name": "C#",
-      "pct": 50.9
+      "pct": 53.9
     },
     {
       "name": "TypeScript",
-      "pct": 40.6
+      "pct": 38
     },
     {
       "name": "JavaScript",
-      "pct": 6.8
+      "pct": 6.4
     },
     {
       "name": "Python",
-      "pct": 0.8
+      "pct": 0.7
     }
   ],
   "weeks": [
