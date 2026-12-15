@@ -10,19 +10,19 @@
 <line x1="0" y1="40" x2="1200" y2="40" stroke="#CBD5E1"/>
 <circle cx="22" cy="20" r="4" fill="#0284C7"/>
 <text x="36" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="11.5" fill="#0F172A" letter-spacing="1.2">GITHUB SNAPSHOT // @trngnguyn</text>
-<text x="1176" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569" text-anchor="end" letter-spacing="0.8">GITHUB GRAPHQL · 12M WINDOW · UPDATED 2026-12-14 UTC</text>
+<text x="1176" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569" text-anchor="end" letter-spacing="0.8">GITHUB GRAPHQL · 12M WINDOW · UPDATED 2026-12-15 UTC</text>
 <g>
   <rect x="28" y="58" width="282" height="72" rx="3" fill="#E0F2FE" stroke="#0284C7"/>
   <rect x="29" y="72" width="3" height="44" rx="1" fill="#0284C7"/>
   <text x="44" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569" letter-spacing="1">CONTRIBUTIONS (1Y)</text>
-  <text x="44" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#0284C7" letter-spacing="0.5">354</text>
+  <text x="44" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#0284C7" letter-spacing="0.5">356</text>
   <text x="296" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Public &amp; org activity</text>
 </g>
 <g>
   <rect x="324" y="58" width="282" height="72" rx="3" fill="#F8FAFC" stroke="#CBD5E1"/>
   <rect x="325" y="72" width="3" height="44" rx="1" fill="#0284C7"/>
   <text x="340" y="81" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10.5" fill="#475569" letter-spacing="1">COMMITS (1Y)</text>
-  <text x="340" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#0F172A" letter-spacing="0.5">272</text>
+  <text x="340" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="24" fill="#0F172A" letter-spacing="0.5">274</text>
   <text x="592" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="10" fill="#64748B" text-anchor="end">Authored across repos</text>
 </g>
 <g>
@@ -46,8 +46,8 @@
 <g clip-path="url(#lang-bar-clip)">
     <rect x="656" y="104" width="268" height="14" fill="#0284C7"/>
     <rect x="924" y="104" width="189" height="14" fill="#4F46E5"/>
-    <rect x="1113" y="104" width="31" height="14" fill="#059669"/>
-    <rect x="1144" y="104" width="4" height="14" fill="#D97706"/>
+    <rect x="1113" y="104" width="32" height="14" fill="#059669"/>
+    <rect x="1145" y="104" width="3" height="14" fill="#D97706"/>
 </g>
 <g>
   <rect x="656" y="136" width="10" height="10" rx="2" fill="#0284C7"/>
@@ -62,7 +62,7 @@
 <g>
   <rect x="656" y="168" width="10" height="10" rx="2" fill="#059669"/>
   <text x="674" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#0F172A">JavaScript</text>
-  <text x="888" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#475569" text-anchor="end">6.3%</text>
+  <text x="888" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="600" font-size="12.5" fill="#475569" text-anchor="end">6.4%</text>
 </g>
 <g>
   <rect x="908" y="168" width="10" height="10" rx="2" fill="#D97706"/>
