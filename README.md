@@ -84,12 +84,10 @@
       <a href="https://api.oboxsteam.website/index.html"><code>Live Swagger</code></a>
     </td>
     <td width="72%" valign="top">
-      <p>Production-grade <strong>.NET 8</strong> backend REST API for a Vietnamese STEAM education platform structured with Clean Architecture.</p>
+      <p>Backend REST API (<strong>.NET 8</strong> · Clean Architecture) powering a Vietnamese STEAM education platform.</p>
       <ul>
-        <li><strong>Enrollment &amp; Payments:</strong> Implemented class selection, time-limited seat holds, abandonment/rebuy flows, class redelivery, and Stripe checkout processing.</li>
-        <li><strong>Sessions &amp; Real-Time Sync:</strong> Built session lifecycle automation, QR code check-in, schedule conflict checks, RBAC rules, and real-time attendance &amp; submission notification payloads.</li>
-        <li><strong>Assessments &amp; Analytics:</strong> Developed role dashboards, paginated assignments/question banks, research milestone submissions, and skill management endpoints.</li>
-        <li><strong>Testing &amp; Coverage:</strong> Created an in-memory Repository &amp; <code>IUnitOfWork</code> test harness and unit test suites across Auth, Enrollment, Class/Session, Attendance, Assignment, Dashboard, and Research services.</li>
+        <li><strong>Core Workflows:</strong> Enrollment &amp; seat-hold checkout (Stripe), session lifecycle, QR check-in, RBAC, and real-time SignalR updates.</li>
+        <li><strong>Quality &amp; Testing:</strong> Built an in-memory Repository / <code>IUnitOfWork</code> test harness and service-level <code>xUnit</code> test suites.</li>
       </ul>
       <p><code>.NET 8</code> <code>ASP.NET Core</code> <code>Clean Architecture</code> <code>PostgreSQL</code> <code>EF Core</code> <code>JWT</code> <code>SignalR</code> <code>Docker</code> <code>xUnit</code></p>
     </td>
@@ -102,11 +100,7 @@
       <a href="https://oboxsteam.website/"><code>Live Web App</code></a>
     </td>
     <td width="72%" valign="top">
-      <p>Web client and automated student portfolio microsites with wildcard subdomain routing.</p>
-      <ul>
-        <li><strong>Enrollment &amp; Checkout UI:</strong> Built seat-hold countdowns, open-class weekly schedule conflict dialogs, rebuy flows, and checkout cancellation handling.</li>
-        <li><strong>Schedules &amp; Live Updates:</strong> Implemented real-time attendance/submission sync, QR session check-in, student/mentor weekly &amp; monthly schedule views, and dashboard charts.</li>
-      </ul>
+      <p>Web client and student portfolio microsites. Joined in the final phase to deliver enrollment/checkout flows, real-time attendance &amp; QR check-in, and student/mentor schedule views.</p>
       <p><code>Next.js 16</code> <code>TypeScript</code> <code>Tailwind CSS v4</code> <code>Redux Toolkit</code> <code>Zod</code> <code>Docker</code></p>
     </td>
   </tr>
@@ -120,46 +114,13 @@
   </picture>
 </h3>
 
-<table width="100%">
-  <tr>
-    <td width="22%" valign="middle"><strong>BACKEND</strong></td>
-    <td width="78%" valign="middle">
-      <img src="https://img.shields.io/badge/C%23-0F172A?style=flat-square" alt="C#" />
-      <img src="https://img.shields.io/badge/.NET_8-0F172A?style=flat-square" alt=".NET 8" />
-      <img src="https://img.shields.io/badge/ASP.NET_Core-0F172A?style=flat-square" alt="ASP.NET Core" />
-      <img src="https://img.shields.io/badge/EF_Core-0F172A?style=flat-square" alt="Entity Framework Core" />
-      <img src="https://img.shields.io/badge/REST_APIs-0F172A?style=flat-square" alt="REST APIs" />
-      <img src="https://img.shields.io/badge/Clean_Architecture-0F172A?style=flat-square" alt="Clean Architecture" />
-      <img src="https://img.shields.io/badge/Java-0F172A?style=flat-square&logo=openjdk&logoColor=38BDF8" alt="Java" />
-    </td>
-  </tr>
-  <tr>
-    <td width="22%" valign="middle"><strong>DATA &amp; AUTH</strong></td>
-    <td width="78%" valign="middle">
-      <img src="https://img.shields.io/badge/SQL_Server-0F172A?style=flat-square" alt="SQL Server" />
-      <img src="https://img.shields.io/badge/PostgreSQL-0F172A?style=flat-square&logo=postgresql&logoColor=38BDF8" alt="PostgreSQL" />
-      <img src="https://img.shields.io/badge/JWT-0F172A?style=flat-square&logo=jsonwebtokens&logoColor=38BDF8" alt="JWT" />
-    </td>
-  </tr>
-  <tr>
-    <td width="22%" valign="middle"><strong>DEVOPS &amp; TOOLS</strong></td>
-    <td width="78%" valign="middle">
-      <img src="https://img.shields.io/badge/Docker-0F172A?style=flat-square&logo=docker&logoColor=38BDF8" alt="Docker" />
-      <img src="https://img.shields.io/badge/Git-0F172A?style=flat-square&logo=git&logoColor=38BDF8" alt="Git" />
-      <img src="https://img.shields.io/badge/GitHub_Actions-0F172A?style=flat-square&logo=githubactions&logoColor=38BDF8" alt="GitHub Actions" />
-    </td>
-  </tr>
-  <tr>
-    <td width="22%" valign="middle"><strong>WEB &amp; MOBILE</strong></td>
-    <td width="78%" valign="middle">
-      <img src="https://img.shields.io/badge/HTML5-0F172A?style=flat-square&logo=html5&logoColor=38BDF8" alt="HTML5" />
-      <img src="https://img.shields.io/badge/CSS3-0F172A?style=flat-square" alt="CSS3" />
-      <img src="https://img.shields.io/badge/Bootstrap-0F172A?style=flat-square&logo=bootstrap&logoColor=38BDF8" alt="Bootstrap" />
-      <img src="https://img.shields.io/badge/React_Native_(Basic)-0F172A?style=flat-square&logo=react&logoColor=38BDF8" alt="React Native Basic" />
-      <img src="https://img.shields.io/badge/WinForms-0F172A?style=flat-square" alt="WinForms" />
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=390e19d2dfae" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=c739023852d6" />
+    <img src="./assets/stack-card.svg?v=c739023852d6" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
+  </picture>
+</p>
 
 <h3>
   <picture>

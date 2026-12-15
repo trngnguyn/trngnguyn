@@ -12,6 +12,7 @@ import {
   renderBanner,
   renderSectionHeader,
   renderLinkButton,
+  renderStackCard,
   renderDivider,
   renderContribPlaceholder,
   updateReadmeHashes,
@@ -127,12 +128,42 @@ test("updateReadmeHashes adds and updates cache-busting hashes idempotently for 
   assert.equal(twice, once);
 });
 
-test("buildAllAssets writes all 22 dark/light SVG assets and preserves an existing 3D chart", () => {
+test("renderStackCard renders unified 1200x248 dark and light Tech Stack matrices without overflow", () => {
+  const dark = renderStackCard("dark");
+  const light = renderStackCard("light");
+
+  for (const svg of [dark, light]) {
+    assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+    assert.match(svg, /viewBox="0 0 1200 248"/);
+    assert.match(svg, /aria-labelledby="stack-title stack-desc"/);
+    for (const label of [
+      "BACKEND",
+      "DATA &amp; AUTH",
+      "DEVOPS &amp; TOOLS",
+      "WEB &amp; MOBILE",
+      "C#",
+      ".NET 8",
+      "ASP.NET Core",
+      "Clean Architecture",
+      "SQL Server",
+      "PostgreSQL",
+      "Docker",
+      "React Native (Basic)",
+    ]) {
+      assert.ok(svg.includes(label), `Missing stack label: ${label}`);
+    }
+  }
+
+  assert.match(dark, /#0B1117/i);
+  assert.match(light, /#F8FAFC/i);
+});
+
+test("buildAllAssets writes all 24 dark/light SVG assets and preserves an existing 3D chart", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-profile-"));
   try {
     fs.writeFileSync(
       path.join(tmpDir, "README.md"),
-      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/section-overview-light.svg" />\n`,
+      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/section-overview-light.svg" />\n<img src="./assets/stack-card.svg" />\n`,
       "utf8"
     );
 
@@ -144,6 +175,7 @@ test("buildAllAssets writes all 22 dark/light SVG assets and preserves an existi
       "section-projects",
       "section-stack",
       "section-activity",
+      "stack-card",
       "link-email",
       "link-projects",
       "link-facebook",
@@ -296,6 +328,9 @@ test("README references only existing local assets, matching SHA-256 hashes on a
   assert.match(readme, /prefers-color-scheme: dark/);
   assert.match(readme, /github-snapshot\.svg/);
   assert.match(readme, /github-snapshot-light\.svg/);
+  assert.match(readme, /stack-card\.svg/);
+  assert.match(readme, /stack-card-light\.svg/);
+  assert.doesNotMatch(readme, /img\.shields\.io/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.API/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.FE/);
   assert.match(readme, /Nguyen Nhat Truong|Nhat Truong/);
@@ -303,7 +338,7 @@ test("README references only existing local assets, matching SHA-256 hashes on a
   assert.doesNotMatch(readme, /logo=dotnet/);
 });
 
-test("3D contribution config and GitHub Actions workflow are valid and aligned", () => {
+test("3D contribution config and GitHub Actions workflows are valid and aligned", () => {
   const conf = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "conf/profile-3d-contrib.json"), "utf8"));
   assert.equal(conf.fileName, "profile-compact.svg");
   assert.equal(conf.contribColors.length, 5);
@@ -319,4 +354,8 @@ test("3D contribution config and GitHub Actions workflow are valid and aligned",
   assert.match(workflow, /assets\/github-snapshot\.svg/);
   assert.match(workflow, /assets\/github-snapshot-light\.svg/);
   assert.match(workflow, /profile-3d-contrib\/profile-compact\.svg/);
+
+  const ciWorkflow = fs.readFileSync(path.join(REPO_ROOT, ".github/workflows/verify.yml"), "utf8");
+  assert.match(ciWorkflow, /npm ci/);
+  assert.match(ciWorkflow, /npm test/);
 });

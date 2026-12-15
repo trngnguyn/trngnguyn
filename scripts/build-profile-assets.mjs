@@ -230,6 +230,103 @@ ${monoText(label, 12, 18, 10.5, t.text, 'letter-spacing="1"')}
 </svg>`;
 }
 
+export function renderStackCard(theme = "dark") {
+  const t = getTheme(theme);
+  const w = 1200;
+  const h = 248;
+  const rows = [
+    {
+      category: "BACKEND",
+      items: [
+        { name: "C#", primary: true },
+        { name: ".NET 8", primary: true },
+        { name: "ASP.NET Core", primary: true },
+        { name: "EF Core", primary: true },
+        { name: "REST APIs", primary: true },
+        { name: "Clean Architecture", primary: true },
+        { name: "Java", primary: false },
+      ],
+    },
+    {
+      category: "DATA & AUTH",
+      items: [
+        { name: "SQL Server", primary: true },
+        { name: "PostgreSQL", primary: true },
+        { name: "JWT", primary: true },
+      ],
+    },
+    {
+      category: "DEVOPS & TOOLS",
+      items: [
+        { name: "Docker", primary: true },
+        { name: "Git", primary: false },
+        { name: "GitHub Actions", primary: false },
+      ],
+    },
+    {
+      category: "WEB & MOBILE",
+      items: [
+        { name: "HTML5", primary: false },
+        { name: "CSS3", primary: false },
+        { name: "Bootstrap", primary: false },
+        { name: "React Native (Basic)", primary: false },
+        { name: "WinForms", primary: false },
+      ],
+    },
+  ];
+
+  const rowHeight = 54;
+  const padY = 16;
+
+  const renderedRows = rows
+    .map((row, idx) => {
+      const ry = padY + idx * rowHeight;
+      const midY = ry + rowHeight / 2;
+      const divider =
+        idx < rows.length - 1
+          ? `<line x1="20" y1="${ry + rowHeight}" x2="${w - 20}" y2="${ry + rowHeight}" stroke="${t.line}" stroke-width="1"/>`
+          : "";
+
+      let cursorX = 272;
+      const pills = row.items
+        .map((item) => {
+          const pillW = Math.round(item.name.length * 7.6 + 34);
+          const pillY = midY - 15;
+          const fill = item.primary ? t.accentBg : t.panelAlt;
+          const stroke = item.primary ? t.accentDim : t.line;
+          const dotFill = item.primary ? t.accent : t.subtle;
+          const textFill = item.primary ? t.text : t.muted;
+          const svg = `<g>
+    <rect x="${cursorX}" y="${pillY}" width="${pillW}" height="30" rx="3" fill="${fill}" stroke="${stroke}"/>
+    <rect x="${cursorX + 10}" y="${pillY + 12}" width="6" height="6" rx="1" fill="${dotFill}"/>
+    ${monoText(item.name, cursorX + 24, pillY + 19.5, 12, textFill)}
+  </g>`;
+          cursorX += pillW + 10;
+          return svg;
+        })
+        .join("\n");
+
+      return `<g>
+  <rect x="24" y="${midY - 9}" width="3" height="18" rx="1" fill="${t.accent}"/>
+  ${monoText(row.category, 38, midY + 4.5, 12.5, t.text, 'letter-spacing="1.2"')}
+  ${pills}
+  ${divider}
+</g>`;
+    })
+    .join("\n");
+
+  const desc = rows.map((r) => `${r.category}: ${r.items.map((i) => i.name).join(", ")}`).join("; ");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="stack-title stack-desc">
+<title id="stack-title">Tech Stack — Nguyen Nhat Truong</title>
+<desc id="stack-desc">${escapeXml(desc)}</desc>
+<rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
+<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
+<line x1="246" y1="16" x2="246" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
+${renderedRows}
+</svg>`;
+}
+
 export function renderDivider(theme = "dark") {
   const t = getTheme(theme);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="Section divider">
@@ -276,6 +373,7 @@ export function buildAllAssets(rootDir = DEFAULT_ROOT) {
     outputs[`section-projects${suffix}.svg`] = renderSectionHeader("02", "FEATURED WORK", "SHIPPED SYSTEMS", theme);
     outputs[`section-stack${suffix}.svg`] = renderSectionHeader("03", "TECH STACK", "CORE CAPABILITIES", theme);
     outputs[`section-activity${suffix}.svg`] = renderSectionHeader("04", "ACTIVITY LOG", "TELEMETRY & 3D GRAPH", theme);
+    outputs[`stack-card${suffix}.svg`] = renderStackCard(theme);
     outputs[`link-email${suffix}.svg`] = renderLinkButton("EMAIL", 86, "mail", theme);
     outputs[`link-projects${suffix}.svg`] = renderLinkButton("PROJECTS", 108, "repo", theme);
     outputs[`link-facebook${suffix}.svg`] = renderLinkButton("FACEBOOK", 108, "external", theme);
