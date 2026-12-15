@@ -141,21 +141,9 @@
 
 <p align="center">
   <picture>
-<<<<<<< HEAD
     <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg" />
     <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg" />
     <img src="./assets/github-snapshot.svg" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
-=======
-<<<<<<< HEAD
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=0841a5f17a35" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=20515c1dcb10" />
-    <img src="./assets/github-snapshot.svg?v=20515c1dcb10" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
-=======
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=0841a5f17a35" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=20515c1dcb10" />
-    <img src="./assets/github-snapshot.svg?v=20515c1dcb10" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
->>>>>>> fa606d80b79e7a52d027eab17654c9c1870b8f99
->>>>>>> 9fb1176231da07015249746bd636c0f5ac297bc4
   </picture>
 </p>
 
