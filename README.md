@@ -116,9 +116,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=390e19d2dfae" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=c739023852d6" />
-    <img src="./assets/stack-card.svg?v=c739023852d6" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=bd8b016d25c2" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=011396bafd39" />
+    <img src="./assets/stack-card.svg?v=011396bafd39" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
   </picture>
 </p>
 
@@ -132,9 +132,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=3cdeb2d5b3d0" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=cf010bfd284b" />
-    <img src="./assets/github-snapshot.svg?v=cf010bfd284b" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=2d48159fd5b4" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=f1fb6dce727f" />
+    <img src="./assets/github-snapshot.svg?v=f1fb6dce727f" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
   </picture>
 </p>
 

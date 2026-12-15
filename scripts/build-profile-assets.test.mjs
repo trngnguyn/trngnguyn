@@ -128,13 +128,14 @@ test("updateReadmeHashes adds and updates cache-busting hashes idempotently for 
   assert.equal(twice, once);
 });
 
-test("renderStackCard renders unified 1200x248 dark and light Tech Stack matrices without overflow", () => {
+test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrices with readable typography", () => {
   const dark = renderStackCard("dark");
   const light = renderStackCard("light");
 
   for (const svg of [dark, light]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-    assert.match(svg, /viewBox="0 0 1200 248"/);
+    assert.match(svg, /viewBox="0 0 1200 288"/);
+    assert.match(svg, /font-size="16"/);
     assert.match(svg, /aria-labelledby="stack-title stack-desc"/);
     for (const label of [
       "BACKEND",
@@ -263,7 +264,7 @@ test("parseGraphQLSnapshot deduplicates org/owned/pinned repos and renders valid
   const light = renderSnapshotCard(snap, "light");
   for (const svg of [dark, light]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-    assert.match(svg, /viewBox="0 0 1200 240"/);
+    assert.match(svg, /viewBox="0 0 1200 280"/);
     assert.match(svg, /390/);
     assert.match(svg, /C#/);
     assert.match(svg, /TypeScript/);

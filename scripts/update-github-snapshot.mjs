@@ -145,8 +145,9 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
 export function renderSnapshotCard(snapshot, theme = "dark") {
   const t = getTheme(theme);
   const w = 1200;
-  const h = 240;
-  const headerPath = `M4 0H${w - 4}Q${w} 0 ${w} 4V40H0V4Q0 0 4 0Z`;
+  const h = 280;
+  const headerH = 46;
+  const headerPath = `M4 0H${w - 4}Q${w} 0 ${w} 4V${headerH}H0V4Q0 0 4 0Z`;
 
   const metrics = snapshot.metrics.slice(0, 4);
   const tiles = metrics
@@ -154,14 +155,14 @@ export function renderSnapshotCard(snapshot, theme = "dark") {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const tx = 28 + col * 296;
-      const ty = 58 + row * 84;
+      const ty = 64 + row * 102;
       const isPrimary = idx === 0;
       return `<g>
-  <rect x="${tx}" y="${ty}" width="282" height="72" rx="3" fill="${isPrimary ? t.accentBg : t.panelAlt}" stroke="${isPrimary ? t.accent : t.line}"/>
-  <rect x="${tx + 1}" y="${ty + 14}" width="3" height="44" rx="1" fill="${t.accent}"/>
-  ${monoText(m.label, tx + 16, ty + 23, 10.5, t.muted, 'letter-spacing="1"')}
-  ${monoText(String(m.value), tx + 16, ty + 52, 24, isPrimary ? t.accent : t.text, 'letter-spacing="0.5"')}
-  ${monoText(m.sub, tx + 268, ty + 52, 10, t.subtle, 'text-anchor="end"')}
+  <rect x="${tx}" y="${ty}" width="282" height="90" rx="4" fill="${isPrimary ? t.accentBg : t.panelAlt}" stroke="${isPrimary ? t.accent : t.line}" stroke-width="${isPrimary ? "1.3" : "1"}"/>
+  <rect x="${tx + 1}" y="${ty + 14}" width="4" height="62" rx="1" fill="${t.accent}"/>
+  ${monoText(m.label, tx + 18, ty + 24, 13, t.muted, 'letter-spacing="0.9"')}
+  ${monoText(String(m.value), tx + 18, ty + 58, 30, isPrimary ? t.accent : t.text, 'letter-spacing="0.4"')}
+  ${monoText(m.sub, tx + 18, ty + 78, 12.5, t.subtle)}
 </g>`;
     })
     .join("\n");
@@ -169,9 +170,9 @@ export function renderSnapshotCard(snapshot, theme = "dark") {
   const langs = snapshot.languages.slice(0, 4);
   const pctSum = langs.reduce((s, l) => s + l.pct, 0) || 100;
   const barX = 656;
-  const barY = 104;
+  const barY = 118;
   const barW = 492;
-  const barH = 14;
+  const barH = 16;
 
   let cursor = barX;
   const barSegments = langs
@@ -192,12 +193,12 @@ export function renderSnapshotCard(snapshot, theme = "dark") {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const lx = 656 + col * 252;
-      const ly = 146 + row * 32;
+      const ly = 176 + row * 40;
       const color = t.langPalette[idx % t.langPalette.length];
       return `<g>
-  <rect x="${lx}" y="${ly - 10}" width="10" height="10" rx="2" fill="${color}"/>
-  ${monoText(lang.name, lx + 18, ly, 12.5, t.text)}
-  ${monoText(`${lang.pct.toFixed(1)}%`, lx + 232, ly, 12.5, t.muted, 'text-anchor="end"')}
+  <rect x="${lx}" y="${ly - 13}" width="12" height="12" rx="2" fill="${color}"/>
+  ${monoText(lang.name, lx + 20, ly, 16, t.text)}
+  ${monoText(`${lang.pct.toFixed(1)}%`, lx + 236, ly, 16, t.muted, 'text-anchor="end"')}
 </g>`;
     })
     .join("\n");
@@ -213,14 +214,14 @@ export function renderSnapshotCard(snapshot, theme = "dark") {
 <rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
 <path d="${headerPath}" fill="${t.panelHeader}"/>
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
-<line x1="0" y1="40" x2="${w}" y2="40" stroke="${t.line}"/>
-<circle cx="22" cy="20" r="4" fill="${t.accent}"/>
-${monoText(`GITHUB SNAPSHOT // @${snapshot.username}`, 36, 24, 11.5, t.text, 'letter-spacing="1.2"')}
-${monoText(updatedText, w - 24, 24, 10.5, t.muted, 'text-anchor="end" letter-spacing="0.8"')}
+<line x1="0" y1="${headerH}" x2="${w}" y2="${headerH}" stroke="${t.line}"/>
+<circle cx="24" cy="23" r="4.5" fill="${t.accent}"/>
+${monoText(`GITHUB SNAPSHOT // @${snapshot.username}`, 40, 28, 14, t.text, 'letter-spacing="1.1"')}
+${monoText(updatedText, w - 24, 28, 12.5, t.muted, 'text-anchor="end" letter-spacing="0.6"')}
 ${tiles}
-<rect x="634" y="58" width="538" height="156" rx="3" fill="${t.panel}" stroke="${t.line}"/>
-${monoText("PRIMARY LANGUAGES", 656, 84, 11.5, t.text, 'letter-spacing="1.2"')}
-${monoText("OWNED & CONTRIBUTED REPOS", 1148, 84, 10, t.subtle, 'text-anchor="end" letter-spacing="0.7"')}
+<rect x="634" y="64" width="538" height="192" rx="4" fill="${t.panel}" stroke="${t.line}"/>
+${monoText("PRIMARY LANGUAGES", 656, 96, 14.5, t.text, 'letter-spacing="1.1"')}
+${monoText("OWNED & CONTRIBUTED REPOS", 1148, 96, 12, t.subtle, 'text-anchor="end" letter-spacing="0.6"')}
 <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="3" fill="${t.panelAlt}"/>
 <g clip-path="url(#lang-bar-clip)">
     ${barSegments}

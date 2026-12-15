@@ -233,7 +233,7 @@ ${monoText(label, 12, 18, 10.5, t.text, 'letter-spacing="1"')}
 export function renderStackCard(theme = "dark") {
   const t = getTheme(theme);
   const w = 1200;
-  const h = 248;
+  const h = 288;
   const rows = [
     {
       category: "BACKEND",
@@ -275,7 +275,7 @@ export function renderStackCard(theme = "dark") {
     },
   ];
 
-  const rowHeight = 54;
+  const rowHeight = 64;
   const padY = 16;
 
   const renderedRows = rows
@@ -287,28 +287,29 @@ export function renderStackCard(theme = "dark") {
           ? `<line x1="20" y1="${ry + rowHeight}" x2="${w - 20}" y2="${ry + rowHeight}" stroke="${t.line}" stroke-width="1"/>`
           : "";
 
-      let cursorX = 272;
+      let cursorX = 258;
       const pills = row.items
         .map((item) => {
-          const pillW = Math.round(item.name.length * 7.6 + 34);
-          const pillY = midY - 15;
+          const pillW = Math.round(item.name.length * 9.7 + 38);
+          const pillH = 38;
+          const pillY = midY - pillH / 2;
           const fill = item.primary ? t.accentBg : t.panelAlt;
           const stroke = item.primary ? t.accentDim : t.line;
           const dotFill = item.primary ? t.accent : t.subtle;
           const textFill = item.primary ? t.text : t.muted;
           const svg = `<g>
-    <rect x="${cursorX}" y="${pillY}" width="${pillW}" height="30" rx="3" fill="${fill}" stroke="${stroke}"/>
-    <rect x="${cursorX + 10}" y="${pillY + 12}" width="6" height="6" rx="1" fill="${dotFill}"/>
-    ${monoText(item.name, cursorX + 24, pillY + 19.5, 12, textFill)}
+    <rect x="${cursorX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+    <rect x="${cursorX + 11}" y="${pillY + 15.5}" width="7" height="7" rx="1.5" fill="${dotFill}"/>
+    ${monoText(item.name, cursorX + 26, pillY + 24.5, 16, textFill)}
   </g>`;
-          cursorX += pillW + 10;
+          cursorX += pillW + 9;
           return svg;
         })
         .join("\n");
 
       return `<g>
-  <rect x="24" y="${midY - 9}" width="3" height="18" rx="1" fill="${t.accent}"/>
-  ${monoText(row.category, 38, midY + 4.5, 12.5, t.text, 'letter-spacing="1.2"')}
+  <rect x="24" y="${midY - 11}" width="4" height="22" rx="1" fill="${t.accent}"/>
+  ${monoText(row.category, 40, midY + 6, 16.5, t.text, 'letter-spacing="1"')}
   ${pills}
   ${divider}
 </g>`;
@@ -322,7 +323,7 @@ export function renderStackCard(theme = "dark") {
 <desc id="stack-desc">${escapeXml(desc)}</desc>
 <rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
-<line x1="246" y1="16" x2="246" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
+<line x1="236" y1="16" x2="236" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
 ${renderedRows}
 </svg>`;
 }
