@@ -141,15 +141,9 @@
 
 <p align="center">
   <picture>
-<<<<<<< HEAD
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=eccfd9ea503c" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=9aafb959288e" />
-    <img src="./assets/github-snapshot.svg?v=9aafb959288e" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
-=======
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=0841a5f17a35" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=20515c1dcb10" />
-    <img src="./assets/github-snapshot.svg?v=20515c1dcb10" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
->>>>>>> fa606d80b79e7a52d027eab17654c9c1870b8f99
+    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg" />
+    <img src="./assets/github-snapshot.svg" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
   </picture>
 </p>
 

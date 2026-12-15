@@ -375,6 +375,8 @@ export function collectAssetHashes(assetsDir) {
   const hashes = {};
   for (const entry of fs.readdirSync(assetsDir, { withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".svg")) continue;
+    // Exclude Actions-updated snapshot SVGs so automated runs never touch README.md
+    if (entry.name.startsWith("github-snapshot")) continue;
     const bytes = fs.readFileSync(path.join(assetsDir, entry.name));
     hashes[entry.name] = computeShortHash(bytes);
   }
