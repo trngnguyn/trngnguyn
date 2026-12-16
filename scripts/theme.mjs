@@ -88,9 +88,10 @@ export function computeShortHash(bufferOrString) {
 export function updateReadmeHashes(readmeContent, hashes) {
   let updated = readmeContent;
   for (const [name, hash] of Object.entries(hashes)) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pattern = new RegExp(`\\./assets/${escaped}(?:\\?v=[0-9a-f]+)?`, "g");
-    updated = updated.replace(pattern, `./assets/${name}?v=${hash}`);
+    const relPath = name.includes("/") ? name : `assets/${name}`;
+    const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = new RegExp(`\\./${escaped}(?:\\?v=[0-9a-f]+)?`, "g");
+    updated = updated.replace(pattern, `./${relPath}?v=${hash}`);
   }
   return updated;
 }

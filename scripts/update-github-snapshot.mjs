@@ -7,6 +7,7 @@ import {
   escapeXml,
   getTheme,
   monoText,
+  updateReadmeHashes,
 } from "./theme.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -454,6 +455,20 @@ export function writeSnapshotAssets(snapshot, rootDir = DEFAULT_ROOT) {
       `${JSON.stringify(snapshot.calendar, null, 2)}\n`,
       "utf8"
     );
+  }
+
+  const contribPath = path.join(rootDir, "profile-3d-contrib", "profile-compact.svg");
+  if (fs.existsSync(contribPath)) {
+    hashes["profile-3d-contrib/profile-compact.svg"] = computeShortHash(fs.readFileSync(contribPath));
+  }
+
+  const readmePath = path.join(rootDir, "README.md");
+  if (fs.existsSync(readmePath)) {
+    const current = fs.readFileSync(readmePath, "utf8");
+    const next = updateReadmeHashes(current, hashes);
+    if (next !== current) {
+      fs.writeFileSync(readmePath, next, "utf8");
+    }
   }
 
   return hashes;

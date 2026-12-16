@@ -298,13 +298,22 @@ test("parseGraphQLSnapshot deduplicates org/owned/pinned repos and renders valid
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-snap-"));
   try {
-    const readmeBefore = `<img src="./assets/github-snapshot.svg" />\n<source srcset="./assets/github-snapshot-light.svg" />\n`;
+    fs.mkdirSync(path.join(tmpDir, "profile-3d-contrib"), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, "profile-3d-contrib/profile-compact.svg"), "<svg/>", "utf8");
+    const readmeBefore = [
+      `<img src="./assets/github-snapshot.svg" />`,
+      `<source srcset="./assets/github-snapshot-light.svg" />`,
+      `<img src="./profile-3d-contrib/profile-compact.svg" />`,
+    ].join("\n") + "\n";
     fs.writeFileSync(path.join(tmpDir, "README.md"), readmeBefore, "utf8");
     const hashes = writeSnapshotAssets(snap, tmpDir);
     assert.match(hashes["github-snapshot.svg"], /^[0-9a-f]{12}$/);
     assert.match(hashes["github-snapshot-light.svg"], /^[0-9a-f]{12}$/);
-    // Snapshot updates must NOT mutate README.md (prevents Actions merge conflicts)
-    assert.equal(fs.readFileSync(path.join(tmpDir, "README.md"), "utf8"), readmeBefore);
+    assert.match(hashes["profile-3d-contrib/profile-compact.svg"], /^[0-9a-f]{12}$/);
+    const updated = fs.readFileSync(path.join(tmpDir, "README.md"), "utf8");
+    assert.match(updated, new RegExp(`github-snapshot\\.svg\\?v=${hashes["github-snapshot.svg"]}`));
+    assert.match(updated, new RegExp(`github-snapshot-light\\.svg\\?v=${hashes["github-snapshot-light.svg"]}`));
+    assert.match(updated, new RegExp(`profile-compact\\.svg\\?v=${hashes["profile-3d-contrib/profile-compact.svg"]}`));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -370,9 +379,10 @@ test("README references only existing local assets, matching SHA-256 hashes on a
     const absPath = path.join(REPO_ROOT, relPath);
     assert.ok(fs.existsSync(absPath), `Referenced asset missing on disk: ./${relPath}`);
     if (relPath.startsWith("assets/") && relPath.endsWith(".svg")) {
-      if (relPath.startsWith("assets/github-snapshot")) {
-        assert.equal(versionHash, undefined, `Snapshot asset should not carry ?v= hash in README: ./${relPath}`);
-      } else {
+      if (!relPath.startsWith("assets/github-snapshot")) {
+        const actualHash = crypto.createHash("sha256").update(fs.readFileSync(absPath)).digest("hex").slice(0, 12);
+        assert.equal(versionHash, actualHash, `Cache-busting hash mismatch for ./${relPath}`);
+      } else if (versionHash) {
         const actualHash = crypto.createHash("sha256").update(fs.readFileSync(absPath)).digest("hex").slice(0, 12);
         assert.equal(versionHash, actualHash, `Cache-busting hash mismatch for ./${relPath}`);
       }
@@ -409,7 +419,7 @@ test("3D contribution config and GitHub Actions workflows are valid and aligned"
   assert.match(workflow, /assets\/github-snapshot\.svg/);
   assert.match(workflow, /assets\/github-snapshot-light\.svg/);
   assert.match(workflow, /profile-3d-contrib\/profile-compact\.svg/);
-  assert.doesNotMatch(workflow, /git add[^\n]*README\.md/);
+  assert.match(workflow, /git add[^\n]*README\.md/);
 
   const ciWorkflow = fs.readFileSync(path.join(REPO_ROOT, ".github/workflows/verify.yml"), "utf8");
   assert.match(ciWorkflow, /npm ci/);
