@@ -8,10 +8,12 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - "profile-3d-contrib/**"
-      - "assets/github-snapshot*.svg"
-      - "docs/contributions.json"
+    paths:
+      - "scripts/update-github-snapshot.mjs"
+      - "scripts/theme.mjs"
+      - "scripts/purge-camo.mjs"
+      - "conf/profile-3d-contrib.json"
+      - ".github/workflows/profile-3d.yml"
 
 permissions:
   contents: write
@@ -40,20 +42,39 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
           SETTING_JSON: conf/profile-3d-contrib.json
 
-      - name: Update GitHub Snapshot SVG cards
+      - name: Update GitHub Snapshot SVG cards & contributions JSON
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: node scripts/update-github-snapshot.mjs
 
-      - name: Commit generated charts
+      - name: Publish dynamic telemetry to output branch
         shell: bash
         run: |
+          set -euo pipefail
+          STAGE_DIR="$(mktemp -d)"
+          mkdir -p "$STAGE_DIR/assets" "$STAGE_DIR/profile-3d-contrib"
+          cp assets/github-snapshot.svg "$STAGE_DIR/assets/"
+          cp assets/github-snapshot-light.svg "$STAGE_DIR/assets/"
+          cp profile-3d-contrib/profile-compact.svg "$STAGE_DIR/profile-3d-contrib/"
+          cp docs/contributions.json "$STAGE_DIR/contributions.json"
+
+          git checkout --orphan output
+          git rm -rf . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -R "$STAGE_DIR"/. .
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile-3d-contrib/profile-compact.svg assets/github-snapshot.svg assets/github-snapshot-light.svg docs/contributions.json README.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update 3D chart and GitHub snapshot [skip ci]"
-            git pull --rebase origin main
-            git push
-          fi
+          git add assets/github-snapshot.svg assets/github-snapshot-light.svg profile-3d-contrib/profile-compact.svg contributions.json
+          git commit -m "chore: update 3D chart and GitHub telemetry"
+          git push --force origin output
+          git checkout -f main
+
+      - name: Purge GitHub Camo cache for output SVGs
+        continue-on-error: true
+        env:
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          OUTPUT_BRANCH: output
+        run: node scripts/purge-camo.mjs

@@ -30,6 +30,7 @@ import {
   writeSnapshotAssets,
 } from "./update-github-snapshot.mjs";
 import { hasTechIcon } from "./tech-icons.mjs";
+import { decodeCamoTargetUrl, extractOutputCamoUrls } from "./purge-camo.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -301,22 +302,19 @@ test("parseGraphQLSnapshot deduplicates org/owned/pinned repos and renders valid
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-snap-"));
   try {
-    fs.mkdirSync(path.join(tmpDir, "profile-3d-contrib"), { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, "profile-3d-contrib/profile-compact.svg"), "<svg/>", "utf8");
     const readmeBefore = [
-      `<img src="./assets/github-snapshot.svg" />`,
-      `<source srcset="./assets/github-snapshot-light.svg" />`,
-      `<img src="./profile-3d-contrib/profile-compact.svg" />`,
+      `<img src="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/assets/github-snapshot.svg" />`,
+      `<source srcset="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/assets/github-snapshot-light.svg" />`,
+      `<img src="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/profile-3d-contrib/profile-compact.svg" />`,
     ].join("\n") + "\n";
     fs.writeFileSync(path.join(tmpDir, "README.md"), readmeBefore, "utf8");
     const hashes = writeSnapshotAssets(snap, tmpDir);
     assert.match(hashes["github-snapshot.svg"], /^[0-9a-f]{12}$/);
     assert.match(hashes["github-snapshot-light.svg"], /^[0-9a-f]{12}$/);
-    assert.match(hashes["profile-3d-contrib/profile-compact.svg"], /^[0-9a-f]{12}$/);
-    const updated = fs.readFileSync(path.join(tmpDir, "README.md"), "utf8");
-    assert.match(updated, new RegExp(`github-snapshot\\.svg\\?v=${hashes["github-snapshot.svg"]}`));
-    assert.match(updated, new RegExp(`github-snapshot-light\\.svg\\?v=${hashes["github-snapshot-light.svg"]}`));
-    assert.match(updated, new RegExp(`profile-compact\\.svg\\?v=${hashes["profile-3d-contrib/profile-compact.svg"]}`));
+    assert.ok(fs.existsSync(path.join(tmpDir, "assets/github-snapshot.svg")));
+    assert.ok(fs.existsSync(path.join(tmpDir, "assets/github-snapshot-light.svg")));
+    // Snapshot updates must never modify README.md so main never conflicts with Actions
+    assert.equal(fs.readFileSync(path.join(tmpDir, "README.md"), "utf8"), readmeBefore);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -346,7 +344,8 @@ test("interactive 3D explorer page and calendar JSON exist and are linked from R
 
   const explorerHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf8");
   assert.match(explorerHtml, /OrbitControls/);
-  assert.match(explorerHtml, /fetch\("\.\/contributions\.json"\)/);
+  assert.match(explorerHtml, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/contributions\.json/);
+  assert.match(explorerHtml, /\.\/contributions\.json/);
   assert.match(explorerHtml, /id="tt-repo-list"/);
   assert.match(explorerHtml, /COMMITS BY REPO/);
   assert.doesNotMatch(explorerHtml, /\.innerHTML\s*=/);
@@ -484,8 +483,9 @@ test("README references only existing local assets, matching SHA-256 hashes on a
 
   assert.match(readme, /prefers-color-scheme: light/);
   assert.match(readme, /prefers-color-scheme: dark/);
-  assert.match(readme, /github-snapshot\.svg/);
-  assert.match(readme, /github-snapshot-light\.svg/);
+  assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/assets\/github-snapshot\.svg/);
+  assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/assets\/github-snapshot-light\.svg/);
+  assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/profile-3d-contrib\/profile-compact\.svg/);
   assert.match(readme, /stack-card\.svg/);
   assert.match(readme, /stack-card-light\.svg/);
   assert.doesNotMatch(readme, /img\.shields\.io/);
@@ -494,6 +494,20 @@ test("README references only existing local assets, matching SHA-256 hashes on a
   assert.match(readme, /Nguyen Nhat Truong|Nhat Truong/);
   assert.doesNotMatch(readme, /<h2><img/);
   assert.doesNotMatch(readme, /logo=dotnet/);
+});
+
+test("purge-camo decodes Camo hex URLs and selects only matching output branch assets", () => {
+  const outputUrl = "https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/assets/github-snapshot.svg";
+  const otherUrl = "https://example.com/unrelated.svg";
+  const outputCamo = `https://camo.githubusercontent.com/deadbeef1234/${Buffer.from(outputUrl, "utf8").toString("hex")}`;
+  const otherCamo = `https://camo.githubusercontent.com/abcdef567890/${Buffer.from(otherUrl, "utf8").toString("hex")}`;
+
+  assert.equal(decodeCamoTargetUrl(outputCamo), outputUrl);
+  assert.equal(decodeCamoTargetUrl("https://example.com/not-camo"), null);
+
+  const html = `<img src="${outputCamo}" /><img src="${otherCamo}" /><img src="${outputCamo}" />`;
+  const matched = extractOutputCamoUrls(html, "https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/");
+  assert.deepEqual(matched, [outputCamo]);
 });
 
 test("3D contribution config and GitHub Actions workflows are valid and aligned", () => {
@@ -509,10 +523,10 @@ test("3D contribution config and GitHub Actions workflows are valid and aligned"
   assert.doesNotMatch(workflow, /github-profile-3d-contrib@latest/);
   assert.match(workflow, /SETTING_JSON:\s*conf\/profile-3d-contrib\.json/);
   assert.match(workflow, /node scripts\/update-github-snapshot\.mjs/);
-  assert.match(workflow, /assets\/github-snapshot\.svg/);
-  assert.match(workflow, /assets\/github-snapshot-light\.svg/);
-  assert.match(workflow, /profile-3d-contrib\/profile-compact\.svg/);
-  assert.match(workflow, /git add[^\n]*README\.md/);
+  assert.match(workflow, /git checkout --orphan output/);
+  assert.match(workflow, /git push --force origin output/);
+  assert.match(workflow, /node scripts\/purge-camo\.mjs/);
+  assert.doesNotMatch(workflow, /git add[^\n]*README\.md/);
 
   const ciWorkflow = fs.readFileSync(path.join(REPO_ROOT, ".github/workflows/verify.yml"), "utf8");
   assert.match(ciWorkflow, /npm ci/);

@@ -475,8 +475,24 @@
     };
     syncThemeLabel();
 
-    const response = await fetch("./contributions.json");
-    const data = await response.json();
+    const REMOTE_DATA_URL = "https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/contributions.json";
+    const LOCAL_DATA_URL = "./contributions.json";
+
+    async function loadContributions() {
+      const isLocal = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+      const sources = isLocal ? [LOCAL_DATA_URL, REMOTE_DATA_URL] : [REMOTE_DATA_URL, LOCAL_DATA_URL];
+      for (const url of sources) {
+        try {
+          const res = await fetch(url, { cache: "no-cache" });
+          if (res.ok) return await res.json();
+        } catch {
+          // Try next data source
+        }
+      }
+      throw new Error("Failed to load contributions telemetry");
+    }
+
+    const data = await loadContributions();
 
     document.getElementById("kpi-total").textContent = (data.totalContributions ?? 0).toLocaleString("en-US");
     document.getElementById("kpi-active").textContent = String(data.activeDays ?? 0);
