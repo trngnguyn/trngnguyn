@@ -1,8 +1,8 @@
 {
   "username": "trngnguyn",
   "updatedAt": "2026-12-17",
-  "totalContributions": 366,
-  "activeDays": 87,
+  "totalContributions": 367,
+  "activeDays": 88,
   "bestStreak": 14,
   "peakDay": {
     "date": "2026-08-28",
@@ -586,7 +586,13 @@
       {
         "date": "2026-03-29",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-03-30",
@@ -828,34 +834,70 @@
       {
         "date": "2026-05-14",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-05-15",
         "count": 9,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 5
+          }
+        ]
       },
       {
         "date": "2026-05-16",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-05-17",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-05-18",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-05-19",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-05-20",
@@ -870,7 +912,13 @@
       {
         "date": "2026-05-22",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-05-23",
@@ -887,7 +935,13 @@
       {
         "date": "2026-05-25",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-05-26",
@@ -907,7 +961,13 @@
       {
         "date": "2026-05-29",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-05-30",
@@ -919,7 +979,13 @@
       {
         "date": "2026-05-31",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-06-01",
@@ -929,17 +995,35 @@
       {
         "date": "2026-06-02",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-03",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-04",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-05",
@@ -949,66 +1033,138 @@
       {
         "date": "2026-06-06",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-06-07",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-08",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-09",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-10",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-06-11",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-06-12",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-06-13",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-06-14",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-06-15",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-06-16",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-06-17",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-06-18",
@@ -1023,19 +1179,37 @@
       {
         "date": "2026-06-20",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-06-21",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-22",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-06-23",
@@ -1146,17 +1320,35 @@
       {
         "date": "2026-07-13",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-14",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-15",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-07-16",
@@ -1166,44 +1358,108 @@
       {
         "date": "2026-07-17",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-18",
         "count": 8,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 6
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-07-19",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-20",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-21",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-22",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-07-23",
         "count": 12,
-        "level": 4
+        "level": 4,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 7
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-07-24",
         "count": 9,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-07-25",
@@ -1220,22 +1476,58 @@
       {
         "date": "2026-07-27",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-28",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-29",
         "count": 12,
-        "level": 4
+        "level": 4,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 6
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-07-30",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-07-31",
@@ -1252,22 +1544,58 @@
       {
         "date": "2026-08-02",
         "count": 7,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-08-03",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-04",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-08-05",
         "count": 7,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 4
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-06",
@@ -1289,7 +1617,13 @@
       {
         "date": "2026-08-09",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-10",
@@ -1326,74 +1660,198 @@
       {
         "date": "2026-08-16",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-08-17",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-08-18",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-19",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-08-20",
         "count": 8,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-08-21",
         "count": 10,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 4
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-08-22",
         "count": 14,
-        "level": 4
+        "level": 4,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 7
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 7
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-08-23",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-24",
         "count": 11,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 8
+          }
+        ]
       },
       {
         "date": "2026-08-25",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-26",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-27",
         "count": 6,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-08-28",
         "count": 15,
-        "level": 4
+        "level": 4,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 8
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-08-29",
         "count": 4,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 2
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       }
     ],
     [
@@ -1489,7 +1947,13 @@
       {
         "date": "2026-09-16",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-09-17",
@@ -1499,7 +1963,13 @@
       {
         "date": "2026-09-18",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-09-19",
@@ -1563,34 +2033,82 @@
       {
         "date": "2026-09-30",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-10-01",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-10-02",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-10-03",
         "count": 7,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 4
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 3
+          }
+        ]
       }
     ],
     [
       {
         "date": "2026-10-04",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 2
+          },
+          {
+            "name": "OboxSTEAM/OboxSTEAM.API",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-10-05",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "OboxSTEAM/OboxSTEAM.FE",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-10-06",
@@ -1637,17 +2155,39 @@
       {
         "date": "2026-10-14",
         "count": 10,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "trngnguyn/ENT104",
+            "commits": 7
+          },
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-10-15",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/ENT104",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-10-16",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "trngnguyn/ENT104",
+            "commits": 5
+          }
+        ]
       },
       {
         "date": "2026-10-17",
@@ -1701,12 +2241,24 @@
       {
         "date": "2026-10-26",
         "count": 5,
-        "level": 2
+        "level": 2,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 4
+          }
+        ]
       },
       {
         "date": "2026-10-27",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-10-28",
@@ -1738,7 +2290,13 @@
       {
         "date": "2026-11-02",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-11-03",
@@ -1775,7 +2333,13 @@
       {
         "date": "2026-11-09",
         "count": 8,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 8
+          }
+        ]
       },
       {
         "date": "2026-11-10",
@@ -1859,7 +2423,13 @@
       {
         "date": "2026-11-25",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-11-26",
@@ -1918,12 +2488,24 @@
       {
         "date": "2026-12-06",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-12-07",
         "count": 3,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/duydinh-discord-bot",
+            "commits": 3
+          }
+        ]
       },
       {
         "date": "2026-12-08",
@@ -1955,7 +2537,13 @@
       {
         "date": "2026-12-13",
         "count": 1,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 1
+          }
+        ]
       },
       {
         "date": "2026-12-14",
@@ -1965,17 +2553,35 @@
       {
         "date": "2026-12-15",
         "count": 2,
-        "level": 1
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 2
+          }
+        ]
       },
       {
         "date": "2026-12-16",
         "count": 10,
-        "level": 3
+        "level": 3,
+        "repos": [
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 10
+          }
+        ]
       },
       {
         "date": "2026-12-17",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1,
+        "repos": [
+          {
+            "name": "trngnguyn/trngnguyn",
+            "commits": 1
+          }
+        ]
       }
     ]
   ]

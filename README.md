@@ -141,15 +141,15 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=a1158659ff32" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=c06ff34e4c90" />
-    <img src="./assets/github-snapshot.svg?v=c06ff34e4c90" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/github-snapshot-light.svg?v=49008e2b0f97" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/github-snapshot.svg?v=9d2cd15c1964" />
+    <img src="./assets/github-snapshot.svg?v=9d2cd15c1964" width="100%" alt="Auto-updated GitHub Snapshot showing commits, repositories, and primary language distribution" />
   </picture>
 </p>
 
 <p align="center">
   <a href="https://trngnguyn.github.io/trngnguyn/">
-    <img src="./profile-3d-contrib/profile-compact.svg?v=50b0e494f244" width="88%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar — click to open interactive 3D explorer" />
+    <img src="./profile-3d-contrib/profile-compact.svg?v=3590682f5d20" width="88%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar — click to open interactive 3D explorer" />
   </a>
   <br/>
   <sub><a href="https://trngnguyn.github.io/trngnguyn/">↗ Open Interactive 3D Explorer</a> · Drag to rotate 360°, zoom &amp; hover any day</sub>
