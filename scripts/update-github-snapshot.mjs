@@ -36,6 +36,22 @@ query($login: String!) {
           }
         }
       }
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository {
+          nameWithOwner
+          isPrivate
+        }
+        contributions(first: 100) {
+          pageInfo {
+            hasNextPage
+          }
+          nodes {
+            occurredAt
+            commitCount
+            isRestricted
+          }
+        }
+      }
     }
     repositories(first: 100, ownerAffiliations: [OWNER, COLLABORATOR], isFork: false) {
       nodes {
@@ -132,6 +148,84 @@ export function summarizeCalendar(weeks) {
   return { totalContributions, activeDays, bestStreak, peakDay };
 }
 
+function addDailyRepoCommit(dailyMap, date, repoName, commits, isPrivate = false) {
+  const count = Number(commits) || 0;
+  if (count <= 0 || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+  const label = isPrivate || !repoName ? "Private repository" : repoName;
+
+  let byRepo = dailyMap.get(date);
+  if (!byRepo) {
+    byRepo = new Map();
+    dailyMap.set(date, byRepo);
+  }
+  const existing = byRepo.get(label) || {
+    name: label,
+    commits: 0,
+    isPrivate: Boolean(isPrivate || !repoName),
+  };
+  existing.commits += count;
+  byRepo.set(label, existing);
+}
+
+export function extractDailyRepoCommitsFromGraphQL(repoEntries = []) {
+  const dailyMap = new Map();
+  for (const entry of repoEntries || []) {
+    const isPrivateRepo = Boolean(entry?.repository?.isPrivate);
+    const publicName = entry?.repository?.nameWithOwner;
+    for (const node of entry?.contributions?.nodes || []) {
+      const commits = Number(node?.commitCount) || 0;
+      const occurredAt = node?.occurredAt;
+      if (commits <= 0 || !occurredAt) continue;
+      const date = String(occurredAt).slice(0, 10);
+      const isPrivate = isPrivateRepo || Boolean(node?.isRestricted) || !publicName;
+      addDailyRepoCommit(dailyMap, date, publicName, commits, isPrivate);
+    }
+  }
+  return dailyMap;
+}
+
+export function attachReposToWeeks(weeks, dailyRepoMap) {
+  if (!dailyRepoMap || dailyRepoMap.size === 0) return weeks;
+  return weeks.map((week) =>
+    week.map((day) => {
+      const byRepo = dailyRepoMap.get(day.date);
+      if (!byRepo || byRepo.size === 0) return day;
+      const repos = [...byRepo.values()]
+        .filter((r) => r.commits > 0)
+        .sort((a, b) => {
+          if (Boolean(a.isPrivate) !== Boolean(b.isPrivate)) {
+            return a.isPrivate ? 1 : -1;
+          }
+          if (b.commits !== a.commits) return b.commits - a.commits;
+          return a.name.localeCompare(b.name);
+        })
+        .map(({ name, commits, isPrivate }) =>
+          isPrivate ? { name, commits, private: true } : { name, commits }
+        );
+      return repos.length > 0 ? { ...day, repos } : day;
+    })
+  );
+}
+
+export function buildDateChunks(firstDate, lastDate, chunkDays = 90) {
+  const start = new Date(`${firstDate}T00:00:00Z`);
+  const end = new Date(`${lastDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+    return [];
+  }
+  const chunks = [];
+  const cursor = new Date(start.getTime());
+  while (cursor <= end) {
+    const chunkStart = cursor.toISOString().slice(0, 10);
+    const next = new Date(cursor.getTime());
+    next.setUTCDate(next.getUTCDate() + chunkDays - 1);
+    const chunkEnd = (next > end ? end : next).toISOString().slice(0, 10);
+    chunks.push({ from: `${chunkStart}T00:00:00Z`, to: `${chunkEnd}T23:59:59Z` });
+    cursor.setUTCDate(cursor.getUTCDate() + chunkDays);
+  }
+  return chunks;
+}
+
 export function parsePublicContributionsHtml(html) {
   const tooltipCounts = new Map();
   for (const m of html.matchAll(/<tool-tip[^>]*for="([^"]+)"[^>]*>([\s\S]*?)<\/tool-tip>/gi)) {
@@ -171,13 +265,15 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
   const commits = (cc.totalCommitContributions ?? 0) + (cc.restrictedContributionsCount ?? 0);
   const pullRequests = cc.totalPullRequestContributions ?? 0;
 
-  const weeks = (cc.contributionCalendar?.weeks || []).map((week) =>
+  const rawWeeks = (cc.contributionCalendar?.weeks || []).map((week) =>
     (week.contributionDays || []).map((day) => ({
       date: day.date,
       count: Number(day.contributionCount) || 0,
       level: LEVEL_MAP[day.contributionLevel] ?? 0,
     }))
   );
+  const dailyRepoMap = extractDailyRepoCommitsFromGraphQL(cc.commitContributionsByRepository || []);
+  const weeks = attachReposToWeeks(rawWeeks, dailyRepoMap);
 
   const repoMap = new Map();
   const sources = [
@@ -338,7 +434,7 @@ function parseLastPageFromLink(linkHeader) {
   return m ? Number(m[1]) : null;
 }
 
-async function fetchViaGraphQL(username, token) {
+async function postGraphQL(query, variables, token) {
   const res = await fetch("https://api.github.com/graphql", {
     method: "POST",
     headers: {
@@ -346,7 +442,7 @@ async function fetchViaGraphQL(username, token) {
       Authorization: `bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username } }),
+    body: JSON.stringify({ query, variables }),
   });
   if (!res.ok) {
     throw new Error(`GraphQL HTTP ${res.status}`);
@@ -355,6 +451,45 @@ async function fetchViaGraphQL(username, token) {
   if (payload.errors?.length) {
     throw new Error(`GraphQL error: ${payload.errors.map((e) => e.message).join("; ")}`);
   }
+  return payload;
+}
+
+async function fetchViaGraphQL(username, token) {
+  const payload = await postGraphQL(GRAPHQL_QUERY, { login: username }, token);
+  const cc = payload?.data?.user?.contributionsCollection;
+  const repoEntries = cc?.commitContributionsByRepository || [];
+  const hasTruncated = repoEntries.some((entry) => entry?.contributions?.pageInfo?.hasNextPage);
+
+  if (hasTruncated) {
+    const allDays = (cc?.contributionCalendar?.weeks || [])
+      .flatMap((w) => w.contributionDays || [])
+      .map((d) => d.date)
+      .filter(Boolean)
+      .sort();
+    const chunks = allDays.length ? buildDateChunks(allDays[0], allDays[allDays.length - 1], 90) : [];
+    if (chunks.length > 0) {
+      const chunkFields = chunks
+        .map(
+          (chunk, idx) => `
+      c${idx}: contributionsCollection(from: "${chunk.from}", to: "${chunk.to}") {
+        commitContributionsByRepository(maxRepositories: 100) {
+          repository { nameWithOwner isPrivate }
+          contributions(first: 100) {
+            nodes { occurredAt commitCount isRestricted }
+          }
+        }
+      }`
+        )
+        .join("\n");
+      const chunkedQuery = `query($login: String!) { user(login: $login) { ${chunkFields} } }`;
+      const chunkedPayload = await postGraphQL(chunkedQuery, { login: username }, token);
+      const mergedEntries = chunks.flatMap(
+        (_, idx) => chunkedPayload?.data?.user?.[`c${idx}`]?.commitContributionsByRepository || []
+      );
+      cc.commitContributionsByRepository = mergedEntries;
+    }
+  }
+
   return parseGraphQLSnapshot(payload, username);
 }
 
@@ -365,30 +500,6 @@ async function fetchViaPublicRest(username) {
   const repoNames = new Set(FEATURED_REPOS);
   for (const r of Array.isArray(ownedRepos) ? ownedRepos : []) {
     if (!r.fork && r.full_name) repoNames.add(r.full_name);
-  }
-
-  const langBytes = {};
-  let totalAuthoredCommits = 0;
-
-  for (const fullName of repoNames) {
-    try {
-      const { data: langs } = await fetchJson(`https://api.github.com/repos/${fullName}/languages`);
-      for (const [lang, bytes] of Object.entries(langs || {})) {
-        langBytes[lang] = (langBytes[lang] || 0) + Number(bytes || 0);
-      }
-    } catch {
-      // Skip inaccessible language endpoints in public mode
-    }
-
-    try {
-      const { data: commits, headers } = await fetchJson(
-        `https://api.github.com/repos/${fullName}/commits?author=${username}&per_page=1`
-      );
-      const lastPage = parseLastPageFromLink(headers.get("link"));
-      totalAuthoredCommits += lastPage ?? (Array.isArray(commits) ? commits.length : 0);
-    } catch {
-      // Skip empty or inaccessible repos
-    }
   }
 
   let weeks = [];
@@ -402,6 +513,77 @@ async function fetchViaPublicRest(username) {
   } catch {
     // Keep empty weeks if contributions fragment cannot be fetched
   }
+
+  const allDates = weeks.flat().map((d) => d.date).filter(Boolean).sort();
+  const minDate = allDates[0] || new Date(Date.now() - 366 * 86400_000).toISOString().slice(0, 10);
+  const maxDate = allDates[allDates.length - 1] || new Date().toISOString().slice(0, 10);
+  const sinceIso = `${minDate}T00:00:00Z`;
+
+  const langBytes = {};
+  const dailyRepoMap = new Map();
+  let totalAuthoredCommits = 0;
+
+  for (const fullName of repoNames) {
+    try {
+      const { data: langs } = await fetchJson(`https://api.github.com/repos/${fullName}/languages`);
+      for (const [lang, bytes] of Object.entries(langs || {})) {
+        langBytes[lang] = (langBytes[lang] || 0) + Number(bytes || 0);
+      }
+    } catch {
+      // Skip inaccessible language endpoints in public mode
+    }
+
+    try {
+      const { data: firstPage } = await fetchJson(
+        `https://api.github.com/repos/${fullName}/commits?author=${username}&per_page=100&page=1`
+      );
+      const commitsList = Array.isArray(firstPage) ? firstPage : [];
+
+      const recordCommitDates = (items) => {
+        for (const item of items) {
+          const rawDate = item?.commit?.author?.date || item?.commit?.committer?.date;
+          if (!rawDate) continue;
+          const day = String(rawDate).slice(0, 10);
+          if (day >= minDate && day <= maxDate) {
+            addDailyRepoCommit(dailyRepoMap, day, fullName, 1, false);
+          }
+        }
+      };
+
+      recordCommitDates(commitsList);
+
+      if (commitsList.length < 100) {
+        totalAuthoredCommits += commitsList.length;
+      } else {
+        try {
+          const { data: countCommits, headers } = await fetchJson(
+            `https://api.github.com/repos/${fullName}/commits?author=${username}&per_page=1`
+          );
+          const lastPage = parseLastPageFromLink(headers.get("link"));
+          totalAuthoredCommits += lastPage ?? (Array.isArray(countCommits) ? countCommits.length : commitsList.length);
+        } catch {
+          totalAuthoredCommits += commitsList.length;
+        }
+
+        for (let page = 2; page <= 5; page += 1) {
+          const lastItem = commitsList[commitsList.length - 1];
+          const lastRaw = lastItem?.commit?.author?.date || lastItem?.commit?.committer?.date || "";
+          if (lastRaw && String(lastRaw).slice(0, 10) < minDate) break;
+
+          const { data: nextPage } = await fetchJson(
+            `https://api.github.com/repos/${fullName}/commits?author=${username}&since=${encodeURIComponent(sinceIso)}&per_page=100&page=${page}`
+          );
+          if (!Array.isArray(nextPage) || nextPage.length === 0) break;
+          recordCommitDates(nextPage);
+          if (nextPage.length < 100) break;
+        }
+      }
+    } catch {
+      // Skip empty or inaccessible repos
+    }
+  }
+
+  weeks = attachReposToWeeks(weeks, dailyRepoMap);
 
   const updatedAt = new Date().toISOString().slice(0, 10);
   const languages = normalizeLanguages(langBytes, 4);

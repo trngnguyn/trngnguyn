@@ -19,6 +19,9 @@ import {
   buildAllAssets,
 } from "./build-profile-assets.mjs";
 import {
+  attachReposToWeeks,
+  buildDateChunks,
+  extractDailyRepoCommitsFromGraphQL,
   normalizeLanguages,
   parseGraphQLSnapshot,
   parsePublicContributionsHtml,
@@ -344,9 +347,99 @@ test("interactive 3D explorer page and calendar JSON exist and are linked from R
   const explorerHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf8");
   assert.match(explorerHtml, /OrbitControls/);
   assert.match(explorerHtml, /fetch\("\.\/contributions\.json"\)/);
+  assert.match(explorerHtml, /id="tt-repo-list"/);
+  assert.match(explorerHtml, /COMMITS BY REPO/);
+  assert.doesNotMatch(explorerHtml, /\.innerHTML\s*=/);
 
   const calendar = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "docs/contributions.json"), "utf8"));
   assert.ok(Array.isArray(calendar.weeks) && calendar.weeks.length >= 50);
+});
+
+test("parseGraphQLSnapshot attaches sorted per-day repo commit breakdowns and masks private repo names", () => {
+  const mockGraphQL = {
+    data: {
+      user: {
+        login: "trngnguyn",
+        contributionsCollection: {
+          totalCommitContributions: 20,
+          totalPullRequestContributions: 2,
+          restrictedContributionsCount: 3,
+          contributionCalendar: {
+            totalContributions: 25,
+            weeks: [
+              {
+                contributionDays: [
+                  { date: "2026-08-27", contributionCount: 0, contributionLevel: "NONE" },
+                  { date: "2026-08-28", contributionCount: 15, contributionLevel: "FOURTH_QUARTILE" },
+                ],
+              },
+            ],
+          },
+          commitContributionsByRepository: [
+            {
+              repository: { nameWithOwner: "trngnguyn/trngnguyn", isPrivate: false },
+              contributions: {
+                nodes: [{ occurredAt: "2026-08-28T07:00:00Z", commitCount: 3, isRestricted: false }],
+              },
+            },
+            {
+              repository: { nameWithOwner: "OboxSTEAM/OboxSTEAM.API", isPrivate: false },
+              contributions: {
+                nodes: [{ occurredAt: "2026-08-28T11:30:00Z", commitCount: 9, isRestricted: false }],
+              },
+            },
+            {
+              repository: { nameWithOwner: "secret-org/secret-repo", isPrivate: true },
+              contributions: {
+                nodes: [{ occurredAt: "2026-08-28T14:00:00Z", commitCount: 2, isRestricted: false }],
+              },
+            },
+          ],
+        },
+        repositories: { nodes: [] },
+        repositoriesContributedTo: { nodes: [] },
+        pinnedItems: { nodes: [] },
+      },
+    },
+  };
+
+  const snap = parseGraphQLSnapshot(mockGraphQL, "trngnguyn", "2026-12-17");
+  const [quietDay, busyDay] = snap.calendar.weeks[0];
+  assert.equal("repos" in quietDay, false);
+  assert.deepEqual(busyDay.repos, [
+    { name: "OboxSTEAM/OboxSTEAM.API", commits: 9 },
+    { name: "trngnguyn/trngnguyn", commits: 3 },
+    { name: "Private repository", commits: 2, private: true },
+  ]);
+  assert.ok(!JSON.stringify(snap.calendar).includes("secret-org/secret-repo"));
+});
+
+test("buildDateChunks splits a 1-year date range into <= 90-day non-overlapping UTC windows", () => {
+  const chunks = buildDateChunks("2025-12-14", "2026-12-17", 90);
+  assert.equal(chunks.length, 5);
+  assert.equal(chunks[0].from, "2025-12-14T00:00:00Z");
+  assert.equal(chunks[chunks.length - 1].to, "2026-12-17T23:59:59Z");
+  for (let i = 1; i < chunks.length; i += 1) {
+    const prevEnd = new Date(chunks[i - 1].to).getTime();
+    const currStart = new Date(chunks[i].from).getTime();
+    assert.equal(currStart - prevEnd, 1000);
+  }
+});
+
+test("extractDailyRepoCommitsFromGraphQL and attachReposToWeeks aggregate duplicate day entries safely", () => {
+  const dailyMap = extractDailyRepoCommitsFromGraphQL([
+    {
+      repository: { nameWithOwner: "OboxSTEAM/OboxSTEAM.FE", isPrivate: false },
+      contributions: {
+        nodes: [
+          { occurredAt: "2026-09-01T01:00:00Z", commitCount: 2, isRestricted: false },
+          { occurredAt: "2026-09-01T15:00:00Z", commitCount: 4, isRestricted: false },
+        ],
+      },
+    },
+  ]);
+  const weeks = attachReposToWeeks([[{ date: "2026-09-01", count: 6, level: 3 }]], dailyMap);
+  assert.deepEqual(weeks[0][0].repos, [{ name: "OboxSTEAM/OboxSTEAM.FE", commits: 6 }]);
 });
 
 test("normalizeLanguages falls back gracefully on empty map", () => {

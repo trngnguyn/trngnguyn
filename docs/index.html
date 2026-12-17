@@ -229,24 +229,122 @@
 
     #tooltip {
       position: fixed;
+      left: 0;
+      top: 0;
       pointer-events: none;
       opacity: 0;
-      transform: translate(-50%, -125%);
       transition: opacity 100ms ease;
       background: var(--panel);
       border: 1px solid var(--accent);
       border-radius: 4px;
-      padding: 8px 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      padding: 10px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
       z-index: 20;
-      min-width: 170px;
+      min-width: 220px;
+      max-width: 340px;
     }
 
     #tooltip.visible { opacity: 1; }
 
+    .tt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .tt-date { font-size: 11px; color: var(--muted); }
-    .tt-count { font-size: 15px; font-weight: 700; color: var(--accent); margin-top: 2px; }
-    .tt-level { font-size: 10px; color: var(--subtle); margin-top: 2px; letter-spacing: 0.7px; }
+    .tt-count { font-size: 15px; font-weight: 700; color: var(--accent); margin-top: 3px; }
+    .tt-level {
+      font-size: 9.5px;
+      color: var(--subtle);
+      letter-spacing: 0.7px;
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--panel-alt);
+      white-space: nowrap;
+    }
+
+    .tt-repos {
+      display: none;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tt-repos.visible { display: block; }
+
+    .tt-repos-title {
+      font-size: 9.5px;
+      color: var(--subtle);
+      letter-spacing: 0.9px;
+      margin-bottom: 5px;
+    }
+
+    .tt-repo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tt-repo-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .tt-repo-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .tt-repo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tt-repo-owner { color: var(--muted); }
+
+    .tt-repo-count {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tt-repo-row.muted .tt-repo-name,
+    .tt-repo-row.muted .tt-repo-count {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tt-repo-row.muted .tt-repo-dot {
+      background: var(--subtle);
+    }
+
+    .tt-repo-note {
+      display: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .tt-repo-note.visible { display: block; }
 
     @media (max-width: 780px) {
       .kpi-bar { grid-template-columns: repeat(2, 1fr); padding: 12px 14px; }
@@ -310,7 +408,7 @@
   </section>
 
   <main>
-    <div class="hint">Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Hover any bar for daily details</div>
+    <div class="hint">Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Hover any bar for repo commits</div>
     <canvas id="stage"></canvas>
 
     <div class="controls-overlay" role="toolbar" aria-label="Camera views">
@@ -332,9 +430,16 @@
   </main>
 
   <div id="tooltip" role="status" aria-live="polite">
-    <div class="tt-date" id="tt-date"></div>
+    <div class="tt-header">
+      <div class="tt-date" id="tt-date"></div>
+      <div class="tt-level" id="tt-level"></div>
+    </div>
     <div class="tt-count" id="tt-count"></div>
-    <div class="tt-level" id="tt-level"></div>
+    <div class="tt-repos" id="tt-repos">
+      <div class="tt-repos-title" id="tt-repos-title">COMMITS BY REPO</div>
+      <ul class="tt-repo-list" id="tt-repo-list"></ul>
+      <div class="tt-repo-note" id="tt-repo-note"></div>
+    </div>
   </div>
 
   <script type="module">
@@ -433,11 +538,23 @@
         const mesh = new THREE.Mesh(barGeom, mat);
         mesh.position.set(wi * cellStep - offsetX, 0.01, di * cellStep - offsetZ);
         mesh.scale.y = 0.01;
-        mesh.userData = { date: day.date, count, level, targetHeight, weekIdx: wi };
+        mesh.userData = {
+          date: day.date,
+          count,
+          level,
+          repos: Array.isArray(day.repos) ? day.repos : [],
+          targetHeight,
+          weekIdx: wi,
+        };
         scene.add(mesh);
         bars.push(mesh);
       });
     });
+
+    let hovered = null;
+    let pinned = null;
+    let pinnedPos = { x: 0, y: 0 };
+    let renderedBar = null;
 
     function applyTheme(theme) {
       const p = PALETTES[theme];
@@ -447,8 +564,9 @@
       gridHelper = new THREE.GridHelper(Math.max(numWeeks, 54), Math.max(numWeeks, 54), p.gridMain, p.gridSub);
       gridHelper.position.y = -0.52;
       scene.add(gridHelper);
+      const activeBar = hovered || pinned;
       for (const bar of bars) {
-        bar.material.color.setHex(p.levels[bar.userData.level]);
+        bar.material.color.setHex(bar === activeBar ? p.highlight : p.levels[bar.userData.level]);
       }
     }
     applyTheme(currentTheme);
@@ -498,7 +616,11 @@
       orbitBtn.textContent = `AUTO-ORBIT: ${controls.autoRotate ? "ON" : "OFF"}`;
     });
 
-    canvas.addEventListener("pointerdown", () => {
+    let downX = 0;
+    let downY = 0;
+    canvas.addEventListener("pointerdown", (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
       if (controls.autoRotate) {
         controls.autoRotate = false;
         orbitBtn.classList.remove("active");
@@ -512,7 +634,12 @@
     const ttDate = document.getElementById("tt-date");
     const ttCount = document.getElementById("tt-count");
     const ttLevel = document.getElementById("tt-level");
-    let hovered = null;
+    const ttRepos = document.getElementById("tt-repos");
+    const ttReposTitle = document.getElementById("tt-repos-title");
+    const ttRepoList = document.getElementById("tt-repo-list");
+    const ttRepoNote = document.getElementById("tt-repo-note");
+
+    const MAX_VISIBLE_REPOS = 5;
 
     function formatDate(iso) {
       const d = new Date(`${iso}T00:00:00Z`);
@@ -526,42 +653,207 @@
       });
     }
 
-    canvas.addEventListener("pointermove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    function createRepoRow(label, countText, { muted = false, splitOwner = false } = {}) {
+      const li = document.createElement("li");
+      li.className = muted ? "tt-repo-row muted" : "tt-repo-row";
 
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(bars, false);
-      const hit = hits.length > 0 ? hits[0].object : null;
+      const nameWrap = document.createElement("span");
+      nameWrap.className = "tt-repo-name";
 
-      if (hovered && hovered !== hit) {
-        hovered.material.color.setHex(PALETTES[currentTheme].levels[hovered.userData.level]);
+      const dot = document.createElement("span");
+      dot.className = "tt-repo-dot";
+      nameWrap.appendChild(dot);
+
+      const textSpan = document.createElement("span");
+      textSpan.style.overflow = "hidden";
+      textSpan.style.textOverflow = "ellipsis";
+      const slashIdx = splitOwner ? label.indexOf("/") : -1;
+      if (slashIdx > 0) {
+        const ownerSpan = document.createElement("span");
+        ownerSpan.className = "tt-repo-owner";
+        ownerSpan.textContent = label.slice(0, slashIdx + 1);
+        textSpan.appendChild(ownerSpan);
+        textSpan.appendChild(document.createTextNode(label.slice(slashIdx + 1)));
+      } else {
+        textSpan.textContent = label;
+      }
+      nameWrap.appendChild(textSpan);
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "tt-repo-count";
+      countSpan.textContent = countText;
+
+      li.appendChild(nameWrap);
+      li.appendChild(countSpan);
+      return li;
+    }
+
+    function positionTooltip(clientX, clientY) {
+      const pad = 12;
+      const offsetY = 16;
+      const rect = tooltip.getBoundingClientRect();
+      const width = rect.width || 240;
+      const height = rect.height || 90;
+
+      let left = clientX - width / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - width - pad, left));
+
+      let top = clientY - height - offsetY;
+      if (top < pad) {
+        top = Math.min(window.innerHeight - height - pad, clientY + offsetY);
       }
 
+      tooltip.style.left = `${Math.round(left)}px`;
+      tooltip.style.top = `${Math.round(top)}px`;
+    }
+
+    function renderTooltipContent(bar) {
+      if (renderedBar === bar) return;
+      renderedBar = bar;
+
+      const { date, count, level, repos } = bar.userData;
+      ttDate.textContent = formatDate(date);
+      ttCount.textContent = `${count} ${count === 1 ? "contribution" : "contributions"}`;
+      ttLevel.textContent = `LVL ${level}/4`;
+
+      ttRepoList.replaceChildren();
+      ttRepoNote.textContent = "";
+      ttRepoNote.classList.remove("visible");
+
+      if (count > 0) {
+        ttRepos.classList.add("visible");
+        if (Array.isArray(repos) && repos.length > 0) {
+          ttReposTitle.textContent = "COMMITS BY REPO";
+          const visible = repos.slice(0, MAX_VISIBLE_REPOS);
+          for (const repo of visible) {
+            const c = Number(repo.commits) || 0;
+            const label = repo.private ? "Private repository" : String(repo.name || "Unknown repo");
+            ttRepoList.appendChild(
+              createRepoRow(label, `${c} ${c === 1 ? "commit" : "commits"}`, {
+                muted: Boolean(repo.private),
+                splitOwner: !repo.private,
+              })
+            );
+          }
+
+          if (repos.length > MAX_VISIBLE_REPOS) {
+            const rest = repos.slice(MAX_VISIBLE_REPOS);
+            const restCommits = rest.reduce((sum, r) => sum + (Number(r.commits) || 0), 0);
+            ttRepoList.appendChild(
+              createRepoRow(
+                `+${rest.length} more ${rest.length === 1 ? "repo" : "repos"}`,
+                `${restCommits} ${restCommits === 1 ? "commit" : "commits"}`,
+                { muted: true }
+              )
+            );
+          }
+
+          const totalRepoCommits = repos.reduce((sum, r) => sum + (Number(r.commits) || 0), 0);
+          const otherCount = count - totalRepoCommits;
+          if (otherCount > 0) {
+            ttRepoList.appendChild(
+              createRepoRow("Other activity (PRs / issues)", `+${otherCount}`, { muted: true })
+            );
+          }
+        } else {
+          ttReposTitle.textContent = "ACTIVITY DETAILS";
+          ttRepoNote.textContent = "PRs, issues, or private activity";
+          ttRepoNote.classList.add("visible");
+        }
+      } else {
+        ttRepos.classList.remove("visible");
+      }
+    }
+
+    function showTooltipForBar(bar, clientX, clientY) {
+      renderTooltipContent(bar);
+      tooltip.classList.add("visible");
+      positionTooltip(clientX, clientY);
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+      renderedBar = null;
+    }
+
+    function pickBarAt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(bars, false);
+      return hits.length > 0 ? hits[0].object : null;
+    }
+
+    function syncBarHighlights() {
+      const p = PALETTES[currentTheme];
+      const activeBar = hovered || pinned;
+      for (const bar of bars) {
+        bar.material.color.setHex(bar === activeBar ? p.highlight : p.levels[bar.userData.level]);
+      }
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const hit = pickBarAt(e.clientX, e.clientY);
+      const changed = hovered !== hit;
       hovered = hit;
+
+      if (changed) {
+        syncBarHighlights();
+      }
+
       if (hovered) {
-        hovered.material.color.setHex(PALETTES[currentTheme].highlight);
-        const { date, count, level } = hovered.userData;
-        ttDate.textContent = formatDate(date);
-        ttCount.textContent = `${count} ${count === 1 ? "contribution" : "contributions"}`;
-        ttLevel.textContent = `INTENSITY LEVEL ${level} / 4`;
-        tooltip.style.left = `${e.clientX}px`;
-        tooltip.style.top = `${e.clientY}px`;
-        tooltip.classList.add("visible");
+        showTooltipForBar(hovered, e.clientX, e.clientY);
         canvas.style.cursor = "pointer";
       } else {
-        tooltip.classList.remove("visible");
+        if (pinned) {
+          showTooltipForBar(pinned, pinnedPos.x, pinnedPos.y);
+        } else {
+          hideTooltip();
+        }
         canvas.style.cursor = "grab";
+      }
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moved > 6) return;
+
+      const hit = pickBarAt(e.clientX, e.clientY);
+      if (hit) {
+        pinned = pinned === hit ? null : hit;
+        syncBarHighlights();
+        if (pinned) {
+          pinnedPos = { x: e.clientX, y: e.clientY };
+          showTooltipForBar(pinned, pinnedPos.x, pinnedPos.y);
+        } else {
+          hideTooltip();
+        }
+      } else if (pinned) {
+        pinned = null;
+        syncBarHighlights();
+        hideTooltip();
       }
     });
 
     canvas.addEventListener("pointerleave", () => {
       if (hovered) {
-        hovered.material.color.setHex(PALETTES[currentTheme].levels[hovered.userData.level]);
         hovered = null;
+        syncBarHighlights();
       }
-      tooltip.classList.remove("visible");
+      if (pinned) {
+        showTooltipForBar(pinned, pinnedPos.x, pinnedPos.y);
+      } else {
+        hideTooltip();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pinned) {
+        pinned = null;
+        syncBarHighlights();
+        hideTooltip();
+      }
     });
 
     function resize() {
