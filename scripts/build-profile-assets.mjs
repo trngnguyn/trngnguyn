@@ -385,9 +385,7 @@ export function collectAssetHashes(assetsDir) {
 
 export function buildAllAssets(rootDir = DEFAULT_ROOT) {
   const assetsDir = path.join(rootDir, "assets");
-  const contribDir = path.join(rootDir, "profile-3d-contrib");
   fs.mkdirSync(assetsDir, { recursive: true });
-  fs.mkdirSync(contribDir, { recursive: true });
 
   const outputs = {};
   for (const theme of ["dark", "light"]) {
@@ -408,11 +406,6 @@ export function buildAllAssets(rootDir = DEFAULT_ROOT) {
 
   for (const [name, content] of Object.entries(outputs)) {
     fs.writeFileSync(path.join(assetsDir, name), `${content}\n`, "utf8");
-  }
-
-  const contribPath = path.join(contribDir, "profile-compact.svg");
-  if (!fs.existsSync(contribPath)) {
-    fs.writeFileSync(contribPath, `${renderContribPlaceholder()}\n`, "utf8");
   }
 
   const hashes = collectAssetHashes(assetsDir);

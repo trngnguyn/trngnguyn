@@ -84,20 +84,8 @@
       <a href="https://api.oboxsteam.website/index.html"><code>Live Swagger</code></a>
     </td>
     <td width="72%" valign="top">
-      <p>Backend REST API (<strong>.NET 8</strong> · Clean Architecture) powering a Vietnamese STEAM education platform.</p>
-      <ul>
-        <li><strong>Core Workflows:</strong> Enrollment &amp; seat-hold checkout (Stripe), session lifecycle, QR check-in, RBAC, and real-time SignalR updates.</li>
-        <li><strong>Quality &amp; Testing:</strong> Built an in-memory Repository / <code>IUnitOfWork</code> test harness and service-level <code>xUnit</code> test suites.</li>
-      </ul>
-      <details>
-        <summary><sub>View technical breakdown</sub></summary>
-        <ul>
-          <li>Implemented class selection, time-limited seat holds, abandonment/rebuy flows, class redelivery, and Stripe payment processing.</li>
-          <li>Built session lifecycle automation, QR check-in, schedule conflict validation, RBAC role rules, and real-time attendance &amp; submission notification payloads.</li>
-          <li>Developed role dashboards, paginated assignments/question banks, research milestone submissions, and skill management endpoints.</li>
-          <li>Authored unit tests and coverage setup across Auth, Account, Enrollment, Class/Session, Attendance, Assignment, Dashboard, and Research services.</li>
-        </ul>
-      </details>
+      <p>Backend REST API (<strong>.NET 8</strong> · Clean Architecture) powering a STEAM education platform.</p>
+      <p><strong>Scope:</strong> Enrollment &amp; Stripe checkout flows, class &amp; session management, QR attendance, role-based access control, dashboards, assignments, real-time SignalR updates, and service-level <code>xUnit</code> tests.</p>
       <p><code>.NET 8</code> <code>ASP.NET Core</code> <code>Clean Architecture</code> <code>PostgreSQL</code> <code>EF Core</code> <code>JWT</code> <code>SignalR</code> <code>Docker</code> <code>xUnit</code></p>
     </td>
   </tr>
@@ -109,7 +97,8 @@
       <a href="https://oboxsteam.website/"><code>Live Web App</code></a>
     </td>
     <td width="72%" valign="top">
-      <p>Web client and student portfolio microsites. Joined in the final phase to deliver enrollment/checkout flows, real-time attendance &amp; QR check-in, and student/mentor schedule views.</p>
+      <p>Web client and student portfolio platform built with Next.js and TypeScript.</p>
+      <p><strong>Scope:</strong> Enrollment &amp; checkout flows, real-time attendance with QR check-in, and student/mentor schedule views.</p>
       <p><code>Next.js 16</code> <code>TypeScript</code> <code>Tailwind CSS v4</code> <code>Redux Toolkit</code> <code>Zod</code> <code>Docker</code></p>
     </td>
   </tr>

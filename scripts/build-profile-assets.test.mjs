@@ -187,7 +187,7 @@ test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrice
   assert.match(light, /#F8FAFC/i);
 });
 
-test("buildAllAssets writes all 24 dark/light SVG assets and preserves an existing 3D chart", () => {
+test("buildAllAssets writes all 24 static dark/light SVG assets without creating dynamic 3D charts on main", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-profile-"));
   try {
     fs.writeFileSync(
@@ -223,13 +223,7 @@ test("buildAllAssets writes all 24 dark/light SVG assets and preserves an existi
       }
     }
 
-    const chartPath = path.join(tmpDir, "profile-3d-contrib/profile-compact.svg");
-    assert.ok(fs.existsSync(chartPath));
-
-    const sentinel = `<svg xmlns="http://www.w3.org/2000/svg"><!-- live actions chart --></svg>\n`;
-    fs.writeFileSync(chartPath, sentinel, "utf8");
-    buildAllAssets(tmpDir);
-    assert.equal(fs.readFileSync(chartPath, "utf8"), sentinel);
+    assert.equal(fs.existsSync(path.join(tmpDir, "profile-3d-contrib/profile-compact.svg")), false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -337,10 +331,11 @@ test("parsePublicContributionsHtml and summarizeCalendar compute streaks and pea
   assert.deepEqual(summary.peakDay, { date: "2026-08-28", count: 15 });
 });
 
-test("interactive 3D explorer page and calendar JSON exist and are linked from README", () => {
+test("interactive 3D explorer page, repo filter, axis labels, and concise featured work are aligned", () => {
   const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
   assert.match(readme, /https:\/\/trngnguyn\.github\.io\/trngnguyn\//);
-  assert.match(readme, /<details>/);
+  assert.match(readme, /<strong>Scope:<\/strong>/);
+  assert.doesNotMatch(readme, /<details>/);
 
   const explorerHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf8");
   assert.match(explorerHtml, /OrbitControls/);
@@ -348,7 +343,16 @@ test("interactive 3D explorer page and calendar JSON exist and are linked from R
   assert.match(explorerHtml, /\.\/contributions\.json/);
   assert.match(explorerHtml, /id="tt-repo-list"/);
   assert.match(explorerHtml, /COMMITS BY REPO/);
+  assert.match(explorerHtml, /id="repo-filter-bar"/);
+  assert.match(explorerHtml, /id="repo-filter-chips"/);
+  assert.match(explorerHtml, /computeMonthMarkers/);
+  assert.match(explorerHtml, /rebuildAxisLabels/);
+  assert.match(explorerHtml, /hint-mobile/);
   assert.doesNotMatch(explorerHtml, /\.innerHTML\s*=/);
+
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "assets/github-snapshot.svg")), false);
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "assets/github-snapshot-light.svg")), false);
+  assert.equal(fs.existsSync(path.join(REPO_ROOT, "profile-3d-contrib/profile-compact.svg")), false);
 
   const calendar = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "docs/contributions.json"), "utf8"));
   assert.ok(Array.isArray(calendar.weeks) && calendar.weeks.length >= 50);

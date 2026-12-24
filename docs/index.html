@@ -161,6 +161,73 @@
       font-size: 10.5px;
       color: var(--subtle);
       margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 24px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--line);
+      z-index: 10;
+    }
+
+    .filter-bar[hidden] { display: none; }
+
+    .filter-label {
+      font-size: 10px;
+      color: var(--subtle);
+      letter-spacing: 1px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .chip:hover, .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .chip-count {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--panel-alt);
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.active .chip-count {
+      background: var(--accent);
+      color: var(--on-accent);
     }
 
     main {
@@ -346,10 +413,32 @@
 
     .tt-repo-note.visible { display: block; }
 
+    .hint-mobile { display: none; }
+
+    .tt-repo-row.active-filter {
+      background: var(--accent-bg);
+      border-radius: 3px;
+      padding: 2px 5px;
+      margin: 0 -5px;
+    }
+
     @media (max-width: 780px) {
       .kpi-bar { grid-template-columns: repeat(2, 1fr); padding: 12px 14px; }
       header { padding: 12px 14px; }
-      .hint { display: none; }
+      .filter-bar { padding: 8px 14px; }
+      .filter-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .filter-chips::-webkit-scrollbar { display: none; }
+      .hint { top: 10px; left: 12px; right: 12px; text-align: center; font-size: 10px; }
+      .hint-desktop { display: none; }
+      .hint-mobile { display: inline; }
+      .controls-overlay { left: 12px; right: 12px; bottom: 12px; justify-content: center; }
+      .controls-overlay .btn { padding: 7px 9px; font-size: 10px; }
       .legend-overlay { display: none; }
     }
   </style>
@@ -386,19 +475,19 @@
 
   <section class="kpi-bar" aria-label="Contribution summary">
     <div class="kpi">
-      <div class="kpi-label">TOTAL CONTRIBUTIONS</div>
+      <div class="kpi-label" id="kpi-total-label">TOTAL CONTRIBUTIONS</div>
       <div class="kpi-value" id="kpi-total">—</div>
-      <div class="kpi-sub">Last 12 months</div>
+      <div class="kpi-sub" id="kpi-total-sub">Last 12 months</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">ACTIVE DAYS</div>
       <div class="kpi-value" id="kpi-active">—</div>
-      <div class="kpi-sub">Days with commits / PRs</div>
+      <div class="kpi-sub" id="kpi-active-sub">Days with commits / PRs</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">BEST STREAK</div>
       <div class="kpi-value" id="kpi-streak">—</div>
-      <div class="kpi-sub">Consecutive active days</div>
+      <div class="kpi-sub" id="kpi-streak-sub">Consecutive active days</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">PEAK DAY</div>
@@ -407,8 +496,16 @@
     </div>
   </section>
 
+  <section class="filter-bar" id="repo-filter-bar" aria-label="Filter contributions by repository" hidden>
+    <span class="filter-label">FILTER REPO</span>
+    <div class="filter-chips" id="repo-filter-chips" role="tablist" aria-label="Repositories"></div>
+  </section>
+
   <main>
-    <div class="hint">Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Hover any bar for repo commits</div>
+    <div class="hint">
+      <span class="hint-desktop">Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Hover any bar for repo commits</span>
+      <span class="hint-mobile">Drag to rotate · Pinch to zoom · Tap any bar for repo commits</span>
+    </div>
     <canvas id="stage"></canvas>
 
     <div class="controls-overlay" role="toolbar" aria-label="Camera views">
@@ -453,7 +550,10 @@
         gridMain: 0x1f2d3d,
         gridSub: 0x16202c,
         levels: [0x16202c, 0x0c4a6e, 0x0284c7, 0x38bdf8, 0xbae6fd],
+        dimmed: 0x16202c,
         highlight: 0x34d399,
+        labelText: "#8b9bb0",
+        labelAccent: "#38bdf8",
       },
       light: {
         bg: 0xf8fafc,
@@ -461,7 +561,10 @@
         gridMain: 0xcbd5e1,
         gridSub: 0xe2e8f0,
         levels: [0xe2e8f0, 0xbae6fd, 0x38bdf8, 0x0284c7, 0x0c4a6e],
+        dimmed: 0xe2e8f0,
         highlight: 0x059669,
+        labelText: "#475569",
+        labelAccent: "#0284c7",
       },
     };
 
@@ -494,11 +597,15 @@
 
     const data = await loadContributions();
 
-    document.getElementById("kpi-total").textContent = (data.totalContributions ?? 0).toLocaleString("en-US");
-    document.getElementById("kpi-active").textContent = String(data.activeDays ?? 0);
-    document.getElementById("kpi-streak").textContent = `${data.bestStreak ?? 0}d`;
-    document.getElementById("kpi-peak").textContent = String(data.peakDay?.count ?? 0);
-    document.getElementById("kpi-peak-date").textContent = data.peakDay?.date || "—";
+    const kpiTotalLabel = document.getElementById("kpi-total-label");
+    const kpiTotal = document.getElementById("kpi-total");
+    const kpiTotalSub = document.getElementById("kpi-total-sub");
+    const kpiActive = document.getElementById("kpi-active");
+    const kpiActiveSub = document.getElementById("kpi-active-sub");
+    const kpiStreak = document.getElementById("kpi-streak");
+    const kpiStreakSub = document.getElementById("kpi-streak-sub");
+    const kpiPeak = document.getElementById("kpi-peak");
+    const kpiPeakDate = document.getElementById("kpi-peak-date");
     document.getElementById("updated-sub").textContent =
       `@${data.username || "trngnguyn"} · AUTO-SYNCED ${data.updatedAt || ""} UTC`;
 
@@ -534,22 +641,135 @@
     const offsetX = ((numWeeks - 1) * cellStep) / 2;
     const offsetZ = (6 * cellStep) / 2;
 
-    const plateGeom = new THREE.BoxGeometry(numWeeks * cellStep + 2.4, 0.5, 7 * cellStep + 2.4);
+    const plateGeom = new THREE.BoxGeometry(numWeeks * cellStep + 4.4, 0.5, 7 * cellStep + 4.0);
     const plateMat = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.12 });
     const plate = new THREE.Mesh(plateGeom, plateMat);
-    plate.position.y = -0.25;
+    plate.position.set(-0.5, -0.25, 0.45);
     scene.add(plate);
+
+    const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const WEEKDAYS = [
+      { dayIdx: 1, label: "MON" },
+      { dayIdx: 3, label: "WED" },
+      { dayIdx: 5, label: "FRI" },
+    ];
+
+    function computeMonthMarkers(weekList) {
+      const markers = [];
+      let lastWeekIdx = -3;
+      let lastMonthKey = "";
+      weekList.forEach((week, wi) => {
+        const firstValid = week.find((d) => d && typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date));
+        if (!firstValid) return;
+        const monthDayOne = week.find((d) => d && typeof d.date === "string" && d.date.endsWith("-01"));
+        const target = monthDayOne || (wi === 0 ? firstValid : null);
+        if (!target) return;
+        const monthKey = target.date.slice(0, 7);
+        const monthIdx = Number(target.date.slice(5, 7)) - 1;
+        if (monthIdx < 0 || monthIdx > 11 || monthKey === lastMonthKey) return;
+        if (wi - lastWeekIdx < 2) return;
+        markers.push({ wi, label: MONTHS[monthIdx] });
+        lastWeekIdx = wi;
+        lastMonthKey = monthKey;
+      });
+      return markers;
+    }
+
+    const monthMarkers = computeMonthMarkers(weeks);
+    let axisLabelGroup = null;
+
+    function createAxisLabelMesh(text, color, width, height) {
+      const c = document.createElement("canvas");
+      c.width = 160;
+      c.height = 56;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.font = '700 28px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+
+      const texture = new THREE.CanvasTexture(c);
+      texture.needsUpdate = true;
+      texture.minFilter = THREE.LinearFilter;
+      const geom = new THREE.PlaneGeometry(width, height);
+      const mat = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
+    function rebuildAxisLabels(theme) {
+      if (axisLabelGroup) {
+        axisLabelGroup.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.geometry?.dispose();
+            obj.material?.map?.dispose();
+            obj.material?.dispose();
+          }
+        });
+        scene.remove(axisLabelGroup);
+      }
+
+      const p = PALETTES[theme];
+      axisLabelGroup = new THREE.Group();
+      const labelY = 0.015;
+      const monthZ = offsetZ + 1.28;
+      const weekdayX = -offsetX - 1.52;
+
+      for (const m of monthMarkers) {
+        const mesh = createAxisLabelMesh(m.label, p.labelText, 1.95, 0.72);
+        mesh.position.set(m.wi * cellStep - offsetX, labelY, monthZ);
+        axisLabelGroup.add(mesh);
+      }
+
+      for (const wd of WEEKDAYS) {
+        const mesh = createAxisLabelMesh(wd.label, p.labelText, 1.6, 0.62);
+        mesh.position.set(weekdayX, labelY, wd.dayIdx * cellStep - offsetZ);
+        axisLabelGroup.add(mesh);
+      }
+
+      scene.add(axisLabelGroup);
+    }
 
     let gridHelper = null;
     const barGeom = new THREE.BoxGeometry(barSize, 1, barSize);
     const bars = [];
     const maxCount = Math.max(1, ...weeks.flat().map((d) => d.count || 0));
 
+    function getRepoKey(repo) {
+      return repo?.private ? "Private repository" : String(repo?.name || "Unknown repo");
+    }
+
+    function getShortRepoLabel(repoKey) {
+      if (repoKey === "Private repository") return "Private";
+      const slash = repoKey.indexOf("/");
+      return slash > 0 ? repoKey.slice(slash + 1) : repoKey;
+    }
+
+    const repoTotalsMap = new Map();
     weeks.forEach((week, wi) => {
       week.forEach((day, di) => {
         const count = Number(day.count) || 0;
         const level = Math.min(4, Math.max(0, Number(day.level) || 0));
-        const targetHeight = count === 0 ? 0.16 : 0.45 + Math.pow(count / maxCount, 0.75) * 6.8;
+        const repos = Array.isArray(day.repos) ? day.repos : [];
+        const repoMap = new Map();
+        for (const r of repos) {
+          const commits = Number(r.commits) || 0;
+          if (commits <= 0) continue;
+          const key = getRepoKey(r);
+          repoMap.set(key, (repoMap.get(key) || 0) + commits);
+          const prev = repoTotalsMap.get(key) || { key, commits: 0, isPrivate: Boolean(r.private) };
+          prev.commits += commits;
+          repoTotalsMap.set(key, prev);
+        }
+
+        const baseHeight = count === 0 ? 0.16 : 0.45 + Math.pow(count / maxCount, 0.75) * 6.8;
         const mat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.18 });
         const mesh = new THREE.Mesh(barGeom, mat);
         mesh.position.set(wi * cellStep - offsetX, 0.01, di * cellStep - offsetZ);
@@ -558,8 +778,12 @@
           date: day.date,
           count,
           level,
-          repos: Array.isArray(day.repos) ? day.repos : [],
-          targetHeight,
+          repos,
+          repoMap,
+          baseHeight,
+          targetHeight: baseHeight,
+          displayLevel: level,
+          dimmed: false,
           weekIdx: wi,
         };
         scene.add(mesh);
@@ -567,10 +791,172 @@
       });
     });
 
+    const repoIndex = [...repoTotalsMap.values()].sort((a, b) => {
+      if (a.isPrivate !== b.isPrivate) return a.isPrivate ? 1 : -1;
+      if (b.commits !== a.commits) return b.commits - a.commits;
+      return a.key.localeCompare(b.key);
+    });
+
+    let activeRepo = null;
+    let introComplete = false;
     let hovered = null;
     let pinned = null;
     let pinnedPos = { x: 0, y: 0 };
     let renderedBar = null;
+
+    function updateKpis(repoKey) {
+      if (!repoKey) {
+        kpiTotalLabel.textContent = "TOTAL CONTRIBUTIONS";
+        kpiTotal.textContent = (data.totalContributions ?? 0).toLocaleString("en-US");
+        kpiTotalSub.textContent = "Last 12 months";
+        kpiActive.textContent = String(data.activeDays ?? 0);
+        kpiActiveSub.textContent = "Days with commits / PRs";
+        kpiStreak.textContent = `${data.bestStreak ?? 0}d`;
+        kpiStreakSub.textContent = "Consecutive active days";
+        kpiPeak.textContent = String(data.peakDay?.count ?? 0);
+        kpiPeakDate.textContent = data.peakDay?.date || "—";
+        return;
+      }
+
+      let total = 0;
+      let activeDays = 0;
+      let curStreak = 0;
+      let bestStreak = 0;
+      let peak = { date: "", count: 0 };
+      for (const bar of bars) {
+        const c = bar.userData.repoMap.get(repoKey) || 0;
+        total += c;
+        if (c > 0) {
+          activeDays += 1;
+          curStreak += 1;
+          if (curStreak > bestStreak) bestStreak = curStreak;
+          if (c > peak.count) peak = { date: bar.userData.date, count: c };
+        } else {
+          curStreak = 0;
+        }
+      }
+
+      kpiTotalLabel.textContent = "REPO COMMITS";
+      kpiTotal.textContent = total.toLocaleString("en-US");
+      kpiTotalSub.textContent = repoKey;
+      kpiActive.textContent = String(activeDays);
+      kpiActiveSub.textContent = "Days with commits in repo";
+      kpiStreak.textContent = `${bestStreak}d`;
+      kpiStreakSub.textContent = "Consecutive repo days";
+      kpiPeak.textContent = String(peak.count);
+      kpiPeakDate.textContent = peak.date || "—";
+    }
+
+    function applyBarMaterial(bar, palette, activeBar) {
+      const isActive = bar === activeBar;
+      const shouldBeTransparent = !isActive && bar.userData.dimmed;
+      if (bar.material.transparent !== shouldBeTransparent) {
+        bar.material.transparent = shouldBeTransparent;
+        bar.material.needsUpdate = true;
+      }
+      bar.material.depthWrite = !shouldBeTransparent;
+      if (isActive) {
+        bar.material.color.setHex(palette.highlight);
+        bar.material.opacity = 1;
+      } else if (bar.userData.dimmed) {
+        bar.material.color.setHex(palette.dimmed);
+        bar.material.opacity = 0.28;
+      } else {
+        bar.material.color.setHex(palette.levels[bar.userData.displayLevel]);
+        bar.material.opacity = 1;
+      }
+    }
+
+    function syncBarHighlights() {
+      const p = PALETTES[currentTheme];
+      const activeBar = hovered || pinned;
+      for (const bar of bars) {
+        applyBarMaterial(bar, p, activeBar);
+      }
+    }
+
+    function applyRepoFilter(repoKey) {
+      activeRepo = repoKey;
+      if (!repoKey) {
+        for (const bar of bars) {
+          bar.userData.targetHeight = bar.userData.baseHeight;
+          bar.userData.displayLevel = bar.userData.level;
+          bar.userData.dimmed = false;
+        }
+      } else {
+        let repoMax = 1;
+        for (const bar of bars) {
+          const c = bar.userData.repoMap.get(repoKey) || 0;
+          if (c > repoMax) repoMax = c;
+        }
+        for (const bar of bars) {
+          const c = bar.userData.repoMap.get(repoKey) || 0;
+          if (c > 0) {
+            bar.userData.targetHeight = 0.55 + Math.pow(c / repoMax, 0.72) * 6.7;
+            bar.userData.displayLevel = Math.min(4, Math.max(1, Math.ceil((c / repoMax) * 4)));
+            bar.userData.dimmed = false;
+          } else {
+            bar.userData.targetHeight = 0.12;
+            bar.userData.displayLevel = 0;
+            bar.userData.dimmed = true;
+          }
+        }
+      }
+
+      introComplete = true;
+      updateKpis(repoKey);
+      syncBarHighlights();
+      if (pinned) {
+        renderedBar = null;
+        showTooltipForBar(pinned, pinnedPos.x, pinnedPos.y);
+      }
+
+      document.querySelectorAll("#repo-filter-chips .chip").forEach((btn) => {
+        const isSelected = (btn.dataset.repo || "") === (repoKey || "");
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-selected", String(isSelected));
+      });
+    }
+
+    function initRepoFilterBar() {
+      const filterBar = document.getElementById("repo-filter-bar");
+      const chipsWrap = document.getElementById("repo-filter-chips");
+      if (repoIndex.length === 0) {
+        filterBar.hidden = true;
+        return;
+      }
+
+      const makeChip = (label, countVal, repoKey, titleText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = repoKey === null ? "chip active" : "chip";
+        btn.dataset.repo = repoKey || "";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(repoKey === null));
+        if (titleText) btn.title = titleText;
+
+        const nameEl = document.createElement("span");
+        nameEl.textContent = label;
+        const countEl = document.createElement("span");
+        countEl.className = "chip-count";
+        countEl.textContent = String(countVal);
+
+        btn.appendChild(nameEl);
+        btn.appendChild(countEl);
+        btn.addEventListener("click", () => applyRepoFilter(repoKey));
+        return btn;
+      };
+
+      chipsWrap.replaceChildren();
+      chipsWrap.appendChild(makeChip("ALL REPOS", data.totalContributions ?? 0, null, "Show all repositories"));
+      for (const item of repoIndex.slice(0, 8)) {
+        chipsWrap.appendChild(makeChip(getShortRepoLabel(item.key), item.commits, item.key, item.key));
+      }
+      filterBar.hidden = false;
+    }
+
+    updateKpis(null);
+    initRepoFilterBar();
 
     function applyTheme(theme) {
       const p = PALETTES[theme];
@@ -580,10 +966,8 @@
       gridHelper = new THREE.GridHelper(Math.max(numWeeks, 54), Math.max(numWeeks, 54), p.gridMain, p.gridSub);
       gridHelper.position.y = -0.52;
       scene.add(gridHelper);
-      const activeBar = hovered || pinned;
-      for (const bar of bars) {
-        bar.material.color.setHex(bar === activeBar ? p.highlight : p.levels[bar.userData.level]);
-      }
+      rebuildAxisLabels(theme);
+      syncBarHighlights();
     }
     applyTheme(currentTheme);
 
@@ -669,9 +1053,12 @@
       });
     }
 
-    function createRepoRow(label, countText, { muted = false, splitOwner = false } = {}) {
+    function createRepoRow(label, countText, { muted = false, splitOwner = false, active = false } = {}) {
       const li = document.createElement("li");
-      li.className = muted ? "tt-repo-row muted" : "tt-repo-row";
+      const classes = ["tt-repo-row"];
+      if (muted) classes.push("muted");
+      if (active) classes.push("active-filter");
+      li.className = classes.join(" ");
 
       const nameWrap = document.createElement("span");
       nameWrap.className = "tt-repo-name";
@@ -740,7 +1127,10 @@
         ttRepos.classList.add("visible");
         if (Array.isArray(repos) && repos.length > 0) {
           ttReposTitle.textContent = "COMMITS BY REPO";
-          const visible = repos.slice(0, MAX_VISIBLE_REPOS);
+          const orderedRepos = activeRepo
+            ? [...repos].sort((a, b) => Number(getRepoKey(b) === activeRepo) - Number(getRepoKey(a) === activeRepo))
+            : repos;
+          const visible = orderedRepos.slice(0, MAX_VISIBLE_REPOS);
           for (const repo of visible) {
             const c = Number(repo.commits) || 0;
             const label = repo.private ? "Private repository" : String(repo.name || "Unknown repo");
@@ -748,12 +1138,13 @@
               createRepoRow(label, `${c} ${c === 1 ? "commit" : "commits"}`, {
                 muted: Boolean(repo.private),
                 splitOwner: !repo.private,
+                active: Boolean(activeRepo && label === activeRepo),
               })
             );
           }
 
-          if (repos.length > MAX_VISIBLE_REPOS) {
-            const rest = repos.slice(MAX_VISIBLE_REPOS);
+          if (orderedRepos.length > MAX_VISIBLE_REPOS) {
+            const rest = orderedRepos.slice(MAX_VISIBLE_REPOS);
             const restCommits = rest.reduce((sum, r) => sum + (Number(r.commits) || 0), 0);
             ttRepoList.appendChild(
               createRepoRow(
@@ -799,14 +1190,6 @@
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(bars, false);
       return hits.length > 0 ? hits[0].object : null;
-    }
-
-    function syncBarHighlights() {
-      const p = PALETTES[currentTheme];
-      const activeBar = hovered || pinned;
-      for (const bar of bars) {
-        bar.material.color.setHex(bar === activeBar ? p.highlight : p.levels[bar.userData.level]);
-      }
     }
 
     canvas.addEventListener("pointermove", (e) => {
@@ -888,7 +1271,7 @@
       requestAnimationFrame(animate);
 
       const elapsed = (now - startTime) / 1000;
-      if (elapsed < 2.2) {
+      if (!introComplete && elapsed < 2.2) {
         for (const bar of bars) {
           const delay = (bar.userData.weekIdx / numWeeks) * 0.65;
           const p = Math.min(1, Math.max(0, (elapsed - delay) / 0.7));
@@ -896,6 +1279,20 @@
           const h = Math.max(0.02, bar.userData.targetHeight * eased);
           bar.scale.y = h;
           bar.position.y = h / 2;
+        }
+      } else {
+        introComplete = true;
+        for (const bar of bars) {
+          const target = bar.userData.targetHeight;
+          const diff = target - bar.scale.y;
+          if (Math.abs(diff) > 0.002) {
+            const nextH = bar.scale.y + diff * 0.18;
+            bar.scale.y = nextH;
+            bar.position.y = nextH / 2;
+          } else if (bar.scale.y !== target) {
+            bar.scale.y = target;
+            bar.position.y = target / 2;
+          }
         }
       }
 
