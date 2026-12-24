@@ -255,7 +255,6 @@ ${monoText(label, 12, 18, 10.5, t.text, 'letter-spacing="1"')}
 export function renderStackCard(theme = "dark") {
   const t = getTheme(theme);
   const w = 1200;
-  const h = 288;
   const rows = [
     {
       category: "BACKEND",
@@ -297,40 +296,80 @@ export function renderStackCard(theme = "dark") {
     },
   ];
 
-  const rowHeight = 64;
-  const padY = 16;
+  const startX = 248;
+  const maxX = w - 24;
+  const pillH = 48;
+  const iconBox = 34;
+  const iconSize = 26;
+  const gapX = 10;
+  const gapY = 10;
+  const rowPadY = 12;
+  const padY = 18;
 
-  const renderedRows = rows
+  // Pre-lay out pills per category with clean automatic line wrapping
+  const laidOutRows = rows.map((row) => {
+    const lines = [];
+    let currentLine = [];
+    let cursorX = startX;
+
+    for (const item of row.items) {
+      const pillW = Math.round(item.name.length * 9.8 + 66);
+      if (currentLine.length > 0 && cursorX + pillW > maxX) {
+        lines.push(currentLine);
+        currentLine = [];
+        cursorX = startX;
+      }
+      currentLine.push({ ...item, x: cursorX, width: pillW });
+      cursorX += pillW + gapX;
+    }
+    if (currentLine.length > 0) lines.push(currentLine);
+
+    const height = rowPadY * 2 + lines.length * pillH + (lines.length - 1) * gapY;
+    return { category: row.category, lines, height };
+  });
+
+  const h = padY * 2 + laidOutRows.reduce((sum, r) => sum + r.height, 0);
+  const secondaryIconColor = theme === "light" ? "#334155" : "#CBD5E1";
+
+  let cursorY = padY;
+  const renderedRows = laidOutRows
     .map((row, idx) => {
-      const ry = padY + idx * rowHeight;
-      const midY = ry + rowHeight / 2;
+      const ry = cursorY;
+      cursorY += row.height;
+      const midY = ry + row.height / 2;
       const divider =
-        idx < rows.length - 1
-          ? `<line x1="20" y1="${ry + rowHeight}" x2="${w - 20}" y2="${ry + rowHeight}" stroke="${t.line}" stroke-width="1"/>`
+        idx < laidOutRows.length - 1
+          ? `<line x1="20" y1="${ry + row.height}" x2="${w - 20}" y2="${ry + row.height}" stroke="${t.line}" stroke-width="1"/>`
           : "";
 
-      let cursorX = 248;
-      const pills = row.items
-        .map((item) => {
-          const pillW = Math.round(item.name.length * 9.3 + 46);
-          const pillH = 38;
-          const pillY = midY - pillH / 2;
-          const fill = item.primary ? t.accentBg : t.panelAlt;
-          const stroke = item.primary ? t.accentDim : t.line;
-          const iconColor = item.primary ? t.accent : t.muted;
-          const textFill = item.primary ? t.text : t.muted;
-          const svg = `<g>
-    <rect x="${cursorX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
-    ${renderTechIcon(item.name, cursorX + 10, pillY + 10, 18, iconColor)}
-    ${monoText(item.name, cursorX + 34, pillY + 24.5, 15.5, textFill)}
+      const pills = row.lines
+        .map((line, lineIdx) => {
+          const pillY = ry + rowPadY + lineIdx * (pillH + gapY);
+          return line
+            .map((item) => {
+              const fill = item.primary ? t.accentBg : t.panelAlt;
+              const stroke = item.primary ? t.accentDim : t.line;
+              const iconBoxFill = item.primary ? t.accent : t.line;
+              const iconBoxOpacity = item.primary ? (theme === "light" ? "0.14" : "0.16") : (theme === "light" ? "0.45" : "0.55");
+              const iconColor = item.primary ? t.accent : secondaryIconColor;
+              const textFill = item.primary ? t.text : t.muted;
+              const boxX = item.x + 7;
+              const boxY = pillY + (pillH - iconBox) / 2;
+              const iconX = boxX + (iconBox - iconSize) / 2;
+              const iconY = boxY + (iconBox - iconSize) / 2;
+              return `<g>
+    <rect x="${item.x}" y="${pillY}" width="${item.width}" height="${pillH}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+    <rect x="${boxX}" y="${boxY}" width="${iconBox}" height="${iconBox}" rx="4" fill="${iconBoxFill}" fill-opacity="${iconBoxOpacity}"/>
+    ${renderTechIcon(item.name, iconX, iconY, iconSize, iconColor)}
+    ${monoText(item.name, item.x + 50, pillY + 29.5, 16, textFill)}
   </g>`;
-          cursorX += pillW + 8;
-          return svg;
+            })
+            .join("\n");
         })
         .join("\n");
 
       return `<g>
-  <rect x="24" y="${midY - 11}" width="4" height="22" rx="1" fill="${t.accent}"/>
+  <rect x="24" y="${midY - 12}" width="4" height="24" rx="1" fill="${t.accent}"/>
   ${monoText(row.category, 38, midY + 6, 16, t.text, 'letter-spacing="1"')}
   ${pills}
   ${divider}

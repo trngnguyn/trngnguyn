@@ -137,7 +137,7 @@ test("updateReadmeHashes adds and updates cache-busting hashes idempotently for 
   assert.equal(twice, once);
 });
 
-test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrices with vector logos", () => {
+test("renderStackCard renders unified 1200x382 dark and light Tech Stack matrices with large vector logos", () => {
   const dark = renderStackCard("dark");
   const light = renderStackCard("light");
 
@@ -168,9 +168,9 @@ test("renderStackCard renders unified 1200x288 dark and light Tech Stack matrice
 
   for (const svg of [dark, light]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-    assert.match(svg, /viewBox="0 0 1200 288"/);
-    assert.match(svg, /font-size="15\.5"/);
-    assert.match(svg, /scale\(0\.7500\)/);
+    assert.match(svg, /viewBox="0 0 1200 382"/);
+    assert.match(svg, /font-size="16"/);
+    assert.match(svg, /scale\(1\.0833\)/);
     assert.match(svg, /aria-labelledby="stack-title stack-desc"/);
     for (const label of [
       "BACKEND",
