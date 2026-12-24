@@ -607,7 +607,7 @@
     const kpiPeak = document.getElementById("kpi-peak");
     const kpiPeakDate = document.getElementById("kpi-peak-date");
     document.getElementById("updated-sub").textContent =
-      `@${data.username || "trngnguyn"} · AUTO-SYNCED ${data.updatedAt || ""} UTC`;
+      `@${data.username || "trngnguyn"} · AUTO-SYNCED ${data.updatedAt || ""} ${data.timezone || "UTC+7"}`;
 
     const canvas = document.getElementById("stage");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });

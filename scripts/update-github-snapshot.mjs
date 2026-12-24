@@ -14,13 +14,56 @@ const __dirname = path.dirname(__filename);
 const DEFAULT_ROOT = path.resolve(__dirname, "..");
 
 const DEFAULT_USERNAME = process.env.GITHUB_USERNAME || "trngnguyn";
+const DEFAULT_TZ_OFFSET_HOURS = Number.isFinite(Number(process.env.CONTRIB_TZ_OFFSET_HOURS))
+  ? Number(process.env.CONTRIB_TZ_OFFSET_HOURS)
+  : 7;
 const FEATURED_REPOS = ["OboxSTEAM/OboxSTEAM.API", "OboxSTEAM/OboxSTEAM.FE"];
 
+export function formatTzOffset(offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
+  if (offsetHours === 0) return "Z";
+  const sign = offsetHours > 0 ? "+" : "-";
+  const abs = String(Math.abs(offsetHours)).padStart(2, "0");
+  return `${sign}${abs}:00`;
+}
+
+export function formatTzLabel(offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
+  if (offsetHours === 0) return "UTC";
+  return `UTC${offsetHours > 0 ? "+" : ""}${offsetHours}`;
+}
+
+export function toLocalDateString(isoTimestamp, offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
+  if (!isoTimestamp) return null;
+  const raw = String(isoTimestamp).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Date(d.getTime() + offsetHours * 3600_000).toISOString().slice(0, 10);
+}
+
+export function getLocalContributionWindow(now = new Date(), offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
+  const localNow = new Date(now.getTime() + offsetHours * 3600_000);
+  const endDate = localNow.toISOString().slice(0, 10);
+  const startLocal = new Date(
+    Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate() - 364)
+  );
+  const startDate = startLocal.toISOString().slice(0, 10);
+  const tzSuffix = formatTzOffset(offsetHours);
+  return {
+    startDate,
+    endDate,
+    offsetHours,
+    tzSuffix,
+    tzLabel: formatTzLabel(offsetHours),
+    from: `${startDate}T00:00:00${tzSuffix}`,
+    to: `${endDate}T23:59:59${tzSuffix}`,
+  };
+}
+
 const GRAPHQL_QUERY = `
-query($login: String!) {
+query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     login
-    contributionsCollection {
+    contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
@@ -166,7 +209,7 @@ function addDailyRepoCommit(dailyMap, date, repoName, commits, isPrivate = false
   byRepo.set(label, existing);
 }
 
-export function extractDailyRepoCommitsFromGraphQL(repoEntries = []) {
+export function extractDailyRepoCommitsFromGraphQL(repoEntries = [], offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
   const dailyMap = new Map();
   for (const entry of repoEntries || []) {
     const isPrivateRepo = Boolean(entry?.repository?.isPrivate);
@@ -175,7 +218,8 @@ export function extractDailyRepoCommitsFromGraphQL(repoEntries = []) {
       const commits = Number(node?.commitCount) || 0;
       const occurredAt = node?.occurredAt;
       if (commits <= 0 || !occurredAt) continue;
-      const date = String(occurredAt).slice(0, 10);
+      const date = toLocalDateString(occurredAt, offsetHours);
+      if (!date) continue;
       const isPrivate = isPrivateRepo || Boolean(node?.isRestricted) || !publicName;
       addDailyRepoCommit(dailyMap, date, publicName, commits, isPrivate);
     }
@@ -206,7 +250,7 @@ export function attachReposToWeeks(weeks, dailyRepoMap) {
   );
 }
 
-export function buildDateChunks(firstDate, lastDate, chunkDays = 90) {
+export function buildDateChunks(firstDate, lastDate, chunkDays = 90, tzSuffix = "Z") {
   const start = new Date(`${firstDate}T00:00:00Z`);
   const end = new Date(`${lastDate}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
@@ -219,7 +263,7 @@ export function buildDateChunks(firstDate, lastDate, chunkDays = 90) {
     const next = new Date(cursor.getTime());
     next.setUTCDate(next.getUTCDate() + chunkDays - 1);
     const chunkEnd = (next > end ? end : next).toISOString().slice(0, 10);
-    chunks.push({ from: `${chunkStart}T00:00:00Z`, to: `${chunkEnd}T23:59:59Z` });
+    chunks.push({ from: `${chunkStart}T00:00:00${tzSuffix}`, to: `${chunkEnd}T23:59:59${tzSuffix}` });
     cursor.setUTCDate(cursor.getUTCDate() + chunkDays);
   }
   return chunks;
@@ -253,7 +297,12 @@ export function parsePublicContributionsHtml(html) {
   return weeks;
 }
 
-export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updatedAt = new Date().toISOString().slice(0, 10)) {
+export function parseGraphQLSnapshot(
+  payload,
+  username = DEFAULT_USERNAME,
+  updatedAt = getLocalContributionWindow().endDate,
+  offsetHours = DEFAULT_TZ_OFFSET_HOURS
+) {
   const user = payload?.data?.user;
   if (!user) {
     throw new Error(`GitHub GraphQL response missing user data for ${username}`);
@@ -271,7 +320,7 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
       level: LEVEL_MAP[day.contributionLevel] ?? 0,
     }))
   );
-  const dailyRepoMap = extractDailyRepoCommitsFromGraphQL(cc.commitContributionsByRepository || []);
+  const dailyRepoMap = extractDailyRepoCommitsFromGraphQL(cc.commitContributionsByRepository || [], offsetHours);
   const weeks = attachReposToWeeks(rawWeeks, dailyRepoMap);
 
   const repoMap = new Map();
@@ -300,10 +349,12 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
 
   const languages = normalizeLanguages(langBytes, 4);
   const summary = summarizeCalendar(weeks);
+  const timezone = formatTzLabel(offsetHours);
 
   return {
     username: user.login || username,
     updatedAt,
+    timezone,
     metrics: [
       { label: "CONTRIBUTIONS (1Y)", value: formatCount(totalContributions), sub: "Public & org activity" },
       { label: "COMMITS (1Y)", value: formatCount(commits), sub: "Authored across repos" },
@@ -314,6 +365,7 @@ export function parseGraphQLSnapshot(payload, username = DEFAULT_USERNAME, updat
     calendar: {
       username: user.login || username,
       updatedAt,
+      timezone,
       totalContributions: totalContributions || summary.totalContributions,
       activeDays: summary.activeDays,
       bestStreak: summary.bestStreak,
@@ -386,7 +438,7 @@ export function renderSnapshotCard(snapshot, theme = "dark") {
     })
     .join("\n");
 
-  const updatedText = `${snapshot.sourceLabel || "GITHUB TELEMETRY"} · UPDATED ${snapshot.updatedAt} UTC`;
+  const updatedText = `${snapshot.sourceLabel || "GITHUB TELEMETRY"} · UPDATED ${snapshot.updatedAt} ${snapshot.timezone || "UTC+7"}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="snap-title snap-desc">
 <title id="snap-title">GitHub Snapshot — @${escapeXml(snapshot.username)}</title>
@@ -453,8 +505,13 @@ async function postGraphQL(query, variables, token) {
   return payload;
 }
 
-async function fetchViaGraphQL(username, token) {
-  const payload = await postGraphQL(GRAPHQL_QUERY, { login: username }, token);
+async function fetchViaGraphQL(username, token, offsetHours = DEFAULT_TZ_OFFSET_HOURS) {
+  const win = getLocalContributionWindow(new Date(), offsetHours);
+  const payload = await postGraphQL(
+    GRAPHQL_QUERY,
+    { login: username, from: win.from, to: win.to },
+    token
+  );
   const cc = payload?.data?.user?.contributionsCollection;
   const repoEntries = cc?.commitContributionsByRepository || [];
   const hasTruncated = repoEntries.some((entry) => entry?.contributions?.pageInfo?.hasNextPage);
@@ -465,7 +522,9 @@ async function fetchViaGraphQL(username, token) {
       .map((d) => d.date)
       .filter(Boolean)
       .sort();
-    const chunks = allDays.length ? buildDateChunks(allDays[0], allDays[allDays.length - 1], 90) : [];
+    const chunks = allDays.length
+      ? buildDateChunks(allDays[0], allDays[allDays.length - 1], 90, win.tzSuffix)
+      : [];
     if (chunks.length > 0) {
       const chunkFields = chunks
         .map(
@@ -489,7 +548,7 @@ async function fetchViaGraphQL(username, token) {
     }
   }
 
-  return parseGraphQLSnapshot(payload, username);
+  return parseGraphQLSnapshot(payload, username, win.endDate, offsetHours);
 }
 
 async function fetchViaPublicRest(username) {
@@ -542,8 +601,8 @@ async function fetchViaPublicRest(username) {
         for (const item of items) {
           const rawDate = item?.commit?.author?.date || item?.commit?.committer?.date;
           if (!rawDate) continue;
-          const day = String(rawDate).slice(0, 10);
-          if (day >= minDate && day <= maxDate) {
+          const day = toLocalDateString(rawDate, DEFAULT_TZ_OFFSET_HOURS);
+          if (day && day >= minDate && day <= maxDate) {
             addDailyRepoCommit(dailyRepoMap, day, fullName, 1, false);
           }
         }
@@ -584,13 +643,16 @@ async function fetchViaPublicRest(username) {
 
   weeks = attachReposToWeeks(weeks, dailyRepoMap);
 
-  const updatedAt = new Date().toISOString().slice(0, 10);
+  const win = getLocalContributionWindow(new Date(), DEFAULT_TZ_OFFSET_HOURS);
+  const updatedAt = win.endDate;
+  const timezone = win.tzLabel;
   const languages = normalizeLanguages(langBytes, 4);
   const summary = summarizeCalendar(weeks);
 
   return {
     username: user.login || username,
     updatedAt,
+    timezone,
     metrics: [
       { label: "COMMITS (PUBLIC)", value: formatCount(totalAuthoredCommits), sub: "Across tracked repos" },
       { label: "ACTIVE REPOS", value: formatCount(repoNames.size), sub: "Owned & OboxSTEAM" },
@@ -601,6 +663,7 @@ async function fetchViaPublicRest(username) {
     calendar: {
       username: user.login || username,
       updatedAt,
+      timezone,
       totalContributions: summary.totalContributions,
       activeDays: summary.activeDays,
       bestStreak: summary.bestStreak,

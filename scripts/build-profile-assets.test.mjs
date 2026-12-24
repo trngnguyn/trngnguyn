@@ -22,10 +22,12 @@ import {
   attachReposToWeeks,
   buildDateChunks,
   extractDailyRepoCommitsFromGraphQL,
+  getLocalContributionWindow,
   normalizeLanguages,
   parseGraphQLSnapshot,
   parsePublicContributionsHtml,
   summarizeCalendar,
+  toLocalDateString,
   renderSnapshotCard,
   writeSnapshotAssets,
 } from "./update-github-snapshot.mjs";
@@ -445,6 +447,33 @@ test("extractDailyRepoCommitsFromGraphQL and attachReposToWeeks aggregate duplic
   assert.deepEqual(weeks[0][0].repos, [{ name: "OboxSTEAM/OboxSTEAM.FE", commits: 6 }]);
 });
 
+test("getLocalContributionWindow and toLocalDateString map late-night UTC+7 commits to the exact Vietnam calendar date", () => {
+  // 2026-12-24 18:37:48 UTC == 2026-12-25 01:37:48 Asia/Ho_Chi_Minh (UTC+7)
+  const win = getLocalContributionWindow(new Date("2026-12-24T18:37:48Z"), 7);
+  assert.equal(win.endDate, "2026-12-25");
+  assert.equal(win.startDate, "2025-12-26");
+  assert.equal(win.from, "2025-12-26T00:00:00+07:00");
+  assert.equal(win.to, "2026-12-25T23:59:59+07:00");
+  assert.equal(win.tzLabel, "UTC+7");
+
+  assert.equal(toLocalDateString("2026-12-24T18:10:06Z", 7), "2026-12-25");
+  assert.equal(toLocalDateString("2026-12-24T16:59:59Z", 7), "2026-12-24");
+
+  const dailyMap = extractDailyRepoCommitsFromGraphQL(
+    [
+      {
+        repository: { nameWithOwner: "trngnguyn/trngnguyn", isPrivate: false },
+        contributions: {
+          nodes: [{ occurredAt: "2026-12-24T18:10:06Z", commitCount: 2, isRestricted: false }],
+        },
+      },
+    ],
+    7
+  );
+  const weeks = attachReposToWeeks([[{ date: "2026-12-25", count: 2, level: 1 }]], dailyMap);
+  assert.deepEqual(weeks[0][0].repos, [{ name: "trngnguyn/trngnguyn", commits: 2 }]);
+});
+
 test("normalizeLanguages falls back gracefully on empty map", () => {
   assert.deepEqual(normalizeLanguages({}), [{ name: "C#", pct: 100 }]);
 });
@@ -527,6 +556,8 @@ test("3D contribution config and GitHub Actions workflows are valid and aligned"
   assert.doesNotMatch(workflow, /github-profile-3d-contrib@latest/);
   assert.match(workflow, /SETTING_JSON:\s*conf\/profile-3d-contrib\.json/);
   assert.match(workflow, /node scripts\/update-github-snapshot\.mjs/);
+  assert.match(workflow, /cron:\s*"5 0 \* \* \*"/);
+  assert.match(workflow, /CONTRIB_TZ_OFFSET_HOURS:\s*"7"/);
   assert.match(workflow, /git checkout --orphan output/);
   assert.match(workflow, /git push --force origin output/);
   assert.match(workflow, /node scripts\/purge-camo\.mjs/);

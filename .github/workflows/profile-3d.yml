@@ -2,8 +2,8 @@ name: GitHub Profile 3D Contributions & Telemetry
 
 on:
   schedule:
-    # 02:00 Asia/Ho_Chi_Minh (UTC+7)
-    - cron: "0 19 * * *"
+    # 07:05 Asia/Ho_Chi_Minh (00:05 UTC — aligned after UTC rolls over to match VN date)
+    - cron: "5 0 * * *"
   workflow_dispatch:
   push:
     branches:
@@ -41,11 +41,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
           SETTING_JSON: conf/profile-3d-contrib.json
+          TZ: Asia/Ho_Chi_Minh
 
       - name: Update GitHub Snapshot SVG cards & contributions JSON
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
+          CONTRIB_TZ_OFFSET_HOURS: "7"
         run: node scripts/update-github-snapshot.mjs
 
       - name: Publish dynamic telemetry to output branch
