@@ -138,10 +138,14 @@
 
 <p align="center">
   <a href="https://trngnguyn.github.io/trngnguyn/">
-    <img src="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/profile-3d-contrib/profile-compact.svg" width="88%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar — click to open interactive 3D explorer" />
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/profile-3d-contrib/profile-compact-light.svg" />
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/profile-3d-contrib/profile-compact.svg" />
+      <img src="https://raw.githubusercontent.com/trngnguyn/trngnguyn/output/profile-3d-contrib/profile-compact.svg" width="100%" alt="Nguyen Nhat Truong's GitHub contributions rendered as a 3D calendar — click to open interactive 3D explorer" />
+    </picture>
   </a>
   <br/>
-  <sub><a href="https://trngnguyn.github.io/trngnguyn/">↗ Open Interactive 3D Explorer</a> · Drag to rotate 360°, zoom &amp; hover any day</sub>
+  <sub><a href="https://trngnguyn.github.io/trngnguyn/">↗ Open Interactive 3D Explorer</a> · Drag to rotate 360°, filter by repo &amp; hover any day</sub>
 </p>
 
 <p>

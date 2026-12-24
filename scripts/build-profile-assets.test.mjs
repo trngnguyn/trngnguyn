@@ -26,6 +26,7 @@ import {
   normalizeLanguages,
   parseGraphQLSnapshot,
   parsePublicContributionsHtml,
+  renderContrib3DCard,
   summarizeCalendar,
   toLocalDateString,
   renderSnapshotCard,
@@ -474,6 +475,70 @@ test("getLocalContributionWindow and toLocalDateString map late-night UTC+7 comm
   assert.deepEqual(weeks[0][0].repos, [{ name: "trngnguyn/trngnguyn", commits: 2 }]);
 });
 
+test("renderContrib3DCard renders unified 1200x440 dark and light isometric 3D SVGs from UTC+7 calendar data", () => {
+  const calendar = {
+    username: "trngnguyn",
+    updatedAt: "2026-12-25",
+    timezone: "UTC+7",
+    totalContributions: 372,
+    activeDays: 89,
+    bestStreak: 14,
+    peakDay: { date: "2026-08-28", count: 15 },
+    weeks: [
+      [
+        { date: "2025-12-26", count: 0, level: 0 },
+        { date: "2025-12-27", count: 4, level: 2 },
+      ],
+      [
+        { date: "2026-12-24", count: 0, level: 0 },
+        { date: "2026-12-25", count: 3, level: 1 },
+      ],
+    ],
+  };
+
+  const dark = renderContrib3DCard(calendar, "dark");
+  const light = renderContrib3DCard(calendar, "light");
+
+  for (const svg of [dark, light]) {
+    assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+    assert.match(svg, /viewBox="0 0 1200 440"/);
+    assert.match(svg, /3D CONTRIBUTION CALENDAR \/\/ @trngnguyn/);
+    assert.match(svg, /2025-12-26 → 2026-12-25 · UTC\+7/);
+    assert.match(svg, />372</);
+    assert.match(svg, /ACTIVE 89d · STREAK 14d/);
+    assert.match(svg, /PEAK 15 \(2026-08-28\)/);
+    assert.match(svg, /<polygon points="/);
+  }
+  assert.match(dark, /#0B1117/i);
+  assert.match(light, /#F8FAFC/i);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-c3d-"));
+  try {
+    const hashes = writeSnapshotAssets(
+      {
+        username: "trngnguyn",
+        updatedAt: "2026-12-25",
+        timezone: "UTC+7",
+        metrics: [
+          { label: "CONTRIBUTIONS (1Y)", value: "372", sub: "Public & org activity" },
+          { label: "COMMITS (1Y)", value: "290", sub: "Authored across repos" },
+          { label: "PULL REQUESTS", value: "78", sub: "Opened & reviewed" },
+          { label: "ACTIVE REPOS", value: "7", sub: "Owned & contributed" },
+        ],
+        languages: [{ name: "C#", pct: 100 }],
+        calendar,
+      },
+      tmpDir
+    );
+    assert.match(hashes["profile-3d-contrib/profile-compact.svg"], /^[0-9a-f]{12}$/);
+    assert.match(hashes["profile-3d-contrib/profile-compact-light.svg"], /^[0-9a-f]{12}$/);
+    assert.ok(fs.existsSync(path.join(tmpDir, "profile-3d-contrib/profile-compact.svg")));
+    assert.ok(fs.existsSync(path.join(tmpDir, "profile-3d-contrib/profile-compact-light.svg")));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("normalizeLanguages falls back gracefully on empty map", () => {
   assert.deepEqual(normalizeLanguages({}), [{ name: "C#", pct: 100 }]);
 });
@@ -519,6 +584,7 @@ test("README references only existing local assets, matching SHA-256 hashes on a
   assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/assets\/github-snapshot\.svg/);
   assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/assets\/github-snapshot-light\.svg/);
   assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/profile-3d-contrib\/profile-compact\.svg/);
+  assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/profile-3d-contrib\/profile-compact-light\.svg/);
   assert.match(readme, /stack-card\.svg/);
   assert.match(readme, /stack-card-light\.svg/);
   assert.doesNotMatch(readme, /img\.shields\.io/);
@@ -543,21 +609,14 @@ test("purge-camo decodes Camo hex URLs and selects only matching output branch a
   assert.deepEqual(matched, [outputCamo]);
 });
 
-test("3D contribution config and GitHub Actions workflows are valid and aligned", () => {
-  const conf = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "conf/profile-3d-contrib.json"), "utf8"));
-  assert.equal(conf.fileName, "profile-compact.svg");
-  assert.equal(conf.contribColors.length, 5);
-  assert.equal(conf.darkMode.backgroundColor, "#0b1117");
-  assert.equal(conf.darkMode.contribColors.length, 5);
-
+test("GitHub Actions workflows are valid and aligned with built-in UTC+7 3D SVG generation", () => {
   const workflow = fs.readFileSync(path.join(REPO_ROOT, ".github/workflows/profile-3d.yml"), "utf8");
   assert.match(workflow, /contents:\s*write/);
-  assert.match(workflow, /yoshi389111\/github-profile-3d-contrib@v\d+\.\d+\.\d+/);
-  assert.doesNotMatch(workflow, /github-profile-3d-contrib@latest/);
-  assert.match(workflow, /SETTING_JSON:\s*conf\/profile-3d-contrib\.json/);
+  assert.doesNotMatch(workflow, /yoshi389111\/github-profile-3d-contrib/);
   assert.match(workflow, /node scripts\/update-github-snapshot\.mjs/);
-  assert.match(workflow, /cron:\s*"5 0 \* \* \*"/);
+  assert.match(workflow, /cron:\s*"5 17 \* \* \*"/);
   assert.match(workflow, /CONTRIB_TZ_OFFSET_HOURS:\s*"7"/);
+  assert.match(workflow, /profile-compact-light\.svg/);
   assert.match(workflow, /git checkout --orphan output/);
   assert.match(workflow, /git push --force origin output/);
   assert.match(workflow, /node scripts\/purge-camo\.mjs/);

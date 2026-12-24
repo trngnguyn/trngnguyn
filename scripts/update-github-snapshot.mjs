@@ -675,11 +675,188 @@ async function fetchViaPublicRest(username) {
   };
 }
 
+const CONTRIB_3D_SHADES = {
+  dark: [
+    ["#1B2736", "#141E2B", "#0F1722"],
+    ["#0E5A8A", "#0A4469", "#07314D"],
+    ["#0284C7", "#0369A1", "#075985"],
+    ["#38BDF8", "#0EA5E9", "#0284C7"],
+    ["#BAE6FD", "#7DD3FC", "#38BDF8"],
+  ],
+  light: [
+    ["#E2E8F0", "#CBD5E1", "#B6C4D4"],
+    ["#BAE6FD", "#7DD3FC", "#38BDF8"],
+    ["#38BDF8", "#0EA5E9", "#0284C7"],
+    ["#0284C7", "#0369A1", "#075985"],
+    ["#075985", "#0C4A6E", "#082F49"],
+  ],
+};
+
+const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+function fmtCoord(n) {
+  return Number(n.toFixed(1));
+}
+
+export function renderContrib3DCard(calendar, theme = "dark") {
+  const t = getTheme(theme);
+  const shades = CONTRIB_3D_SHADES[theme] || CONTRIB_3D_SHADES.dark;
+  const w = 1200;
+  const h = 440;
+  const headerH = 46;
+  const footerY = 396;
+  const headerPath = `M4 0H${w - 4}Q${w} 0 ${w} 4V${headerH}H0V4Q0 0 4 0Z`;
+
+  const weeks = Array.isArray(calendar?.weeks) ? calendar.weeks : [];
+  const numWeeks = Math.max(weeks.length, 1);
+  const flat = weeks.flat();
+  const maxCount = Math.max(1, ...flat.map((d) => Number(d?.count) || 0));
+  const firstDate = flat.find((d) => d?.date)?.date || "";
+  const lastDate = [...flat].reverse().find((d) => d?.date)?.date || "";
+  const rangeLabel = firstDate && lastDate ? `${firstDate} → ${lastDate}` : calendar?.updatedAt || "";
+  const tzLabel = calendar?.timezone || "UTC+7";
+
+  // Isometric projection vectors tuned so a 53x7 grid centers cleanly inside 1200x440
+  const dxW = 18.0;
+  const dyW = 3.5;
+  const dxD = -15.8;
+  const dyD = 9.0;
+  const gridSpanX = (numWeeks - 1) * dxW - 6 * dxD;
+  const originX = (w - gridSpanX) / 2 - 6 * dxD;
+  const originY = 130;
+
+  const project = (wi, di) => ({
+    x: originX + wi * dxW + di * dxD,
+    y: originY + wi * dyW + di * dyD,
+  });
+
+  // Base isometric blueprint plinth underneath all bars
+  const pBack = project(-0.65, -0.65);
+  const pRight = project(numWeeks - 0.35, -0.65);
+  const pFront = project(numWeeks - 0.35, 6.65);
+  const pLeft = project(-0.65, 6.65);
+  const plateThick = 11;
+  const plateTopFill = theme === "light" ? "#F1F5F9" : "#111A24";
+  const plateLeftFill = theme === "light" ? "#CBD5E1" : "#0E1620";
+  const plateRightFill = theme === "light" ? "#94A3B8" : "#091018";
+  const plateStroke = t.line;
+
+  const plateSvg = `<g>
+  <polygon points="${fmtCoord(pLeft.x)},${fmtCoord(pLeft.y)} ${fmtCoord(pFront.x)},${fmtCoord(pFront.y)} ${fmtCoord(pFront.x)},${fmtCoord(pFront.y + plateThick)} ${fmtCoord(pLeft.x)},${fmtCoord(pLeft.y + plateThick)}" fill="${plateLeftFill}" stroke="${plateStroke}" stroke-width="0.9"/>
+  <polygon points="${fmtCoord(pFront.x)},${fmtCoord(pFront.y)} ${fmtCoord(pRight.x)},${fmtCoord(pRight.y)} ${fmtCoord(pRight.x)},${fmtCoord(pRight.y + plateThick)} ${fmtCoord(pFront.x)},${fmtCoord(pFront.y + plateThick)}" fill="${plateRightFill}" stroke="${plateStroke}" stroke-width="0.9"/>
+  <polygon points="${fmtCoord(pBack.x)},${fmtCoord(pBack.y)} ${fmtCoord(pRight.x)},${fmtCoord(pRight.y)} ${fmtCoord(pFront.x)},${fmtCoord(pFront.y)} ${fmtCoord(pLeft.x)},${fmtCoord(pLeft.y)}" fill="${plateTopFill}" stroke="${plateStroke}" stroke-width="1"/>
+</g>`;
+
+  // Painter's order (wi ascending, di ascending) draws strictly back-to-front
+  const f = 0.8;
+  const ux = (dxW * f) / 2;
+  const uy = (dyW * f) / 2;
+  const vx = (dxD * f) / 2;
+  const vy = (dyD * f) / 2;
+
+  const barParts = [];
+  weeks.forEach((week, wi) => {
+    week.forEach((day, di) => {
+      const count = Number(day?.count) || 0;
+      const level = Math.min(4, Math.max(0, Number(day?.level) || 0));
+      const bh = count === 0 ? 3.5 : 8 + Math.pow(count / maxCount, 0.72) * 72;
+      const { x: cx, y: cy } = project(wi, di);
+
+      const bx0 = cx - ux - vx;
+      const by0 = cy - uy - vy;
+      const bx1 = cx + ux - vx;
+      const by1 = cy + uy - vy;
+      const bx2 = cx + ux + vx;
+      const by2 = cy + uy + vy;
+      const bx3 = cx - ux + vx;
+      const by3 = cy - uy + vy;
+
+      const [topColor, leftColor, rightColor] = shades[level];
+      barParts.push(
+        `<polygon points="${fmtCoord(bx3)},${fmtCoord(by3 - bh)} ${fmtCoord(bx2)},${fmtCoord(by2 - bh)} ${fmtCoord(bx2)},${fmtCoord(by2)} ${fmtCoord(bx3)},${fmtCoord(by3)}" fill="${leftColor}"/>` +
+        `<polygon points="${fmtCoord(bx2)},${fmtCoord(by2 - bh)} ${fmtCoord(bx1)},${fmtCoord(by1 - bh)} ${fmtCoord(bx1)},${fmtCoord(by1)} ${fmtCoord(bx2)},${fmtCoord(by2)}" fill="${rightColor}"/>` +
+        `<polygon points="${fmtCoord(bx0)},${fmtCoord(by0 - bh)} ${fmtCoord(bx1)},${fmtCoord(by1 - bh)} ${fmtCoord(bx2)},${fmtCoord(by2 - bh)} ${fmtCoord(bx3)},${fmtCoord(by3 - bh)}" fill="${topColor}"/>`
+      );
+    });
+  });
+
+  // Month labels along front-left edge of the isometric slab
+  const monthLabels = [];
+  let lastLabelWeek = -4;
+  let lastMonthKey = "";
+  weeks.forEach((week, wi) => {
+    const firstValid = week.find((d) => d?.date && /^\d{4}-\d{2}-\d{2}$/.test(d.date));
+    if (!firstValid) return;
+    const dayOne = week.find((d) => d?.date && d.date.endsWith("-01"));
+    const target = dayOne || (wi === 0 ? firstValid : null);
+    if (!target) return;
+    const monthKey = target.date.slice(0, 7);
+    const monthIdx = Number(target.date.slice(5, 7)) - 1;
+    if (monthIdx < 0 || monthIdx > 11 || monthKey === lastMonthKey) return;
+    if (wi - lastLabelWeek < 3) return;
+    const pos = project(wi, 7.6);
+    monthLabels.push(
+      monoText(MONTH_NAMES[monthIdx], fmtCoord(pos.x), fmtCoord(pos.y + 6), 10.5, t.subtle, 'text-anchor="middle" letter-spacing="0.8"')
+    );
+    lastLabelWeek = wi;
+    lastMonthKey = monthKey;
+  });
+
+  // Intensity legend swatches in footer
+  const legendSwatches = shades
+    .map(([topColor], i) => `<rect x="${1054 + i * 16}" y="${footerY + 15}" width="11" height="11" rx="2" fill="${topColor}" stroke="${t.line}" stroke-width="0.6"/>`)
+    .join("");
+
+  const totalText = formatCount(calendar?.totalContributions ?? 0);
+  const activeText = `${calendar?.activeDays ?? 0}d`;
+  const streakText = `${calendar?.bestStreak ?? 0}d`;
+  const peakCount = calendar?.peakDay?.count ?? 0;
+  const peakDate = calendar?.peakDay?.date || "—";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="c3d-title c3d-desc">
+<title id="c3d-title">3D Contribution Calendar — @${escapeXml(calendar?.username || DEFAULT_USERNAME)}</title>
+<desc id="c3d-desc">Isometric 3D contribution graph showing ${escapeXml(totalText)} contributions (${escapeXml(rangeLabel)} ${escapeXml(tzLabel)}).</desc>
+<defs>
+  <pattern id="c3d-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="${t.grid}" stroke-width="1"/>
+  </pattern>
+</defs>
+<rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
+<rect x="1" y="${headerH}" width="${w - 2}" height="${footerY - headerH}" fill="url(#c3d-grid)"/>
+<path d="${headerPath}" fill="${t.panelHeader}"/>
+<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
+<line x1="0" y1="${headerH}" x2="${w}" y2="${headerH}" stroke="${t.line}"/>
+<circle cx="24" cy="23" r="4.5" fill="${t.accent}"/>
+${monoText(`3D CONTRIBUTION CALENDAR // @${calendar?.username || DEFAULT_USERNAME}`, 40, 28, 14, t.text, 'letter-spacing="1.1"')}
+${monoText(`${rangeLabel} · ${tzLabel}`, w - 24, 28, 12.5, t.muted, 'text-anchor="end" letter-spacing="0.6"')}
+<g>
+  <rect x="862" y="64" width="314" height="86" rx="4" fill="${t.panel}" stroke="${t.line}"/>
+  <rect x="863" y="76" width="4" height="62" rx="1" fill="${t.accent}"/>
+  ${monoText("TOTAL CONTRIBUTIONS (1Y)", 880, 86, 11.5, t.muted, 'letter-spacing="0.9"')}
+  ${monoText(totalText, 880, 120, 30, t.accent, 'letter-spacing="0.4"')}
+  ${monoText(`ACTIVE ${activeText} · STREAK ${streakText}`, 1162, 108, 11.5, t.text, 'text-anchor="end"')}
+  ${monoText(`PEAK ${peakCount} (${peakDate})`, 1162, 128, 11, t.subtle, 'text-anchor="end"')}
+</g>
+${plateSvg}
+<g>
+${barParts.join("\n")}
+</g>
+${monthLabels.join("\n")}
+<line x1="0" y1="${footerY}" x2="${w}" y2="${footerY}" stroke="${t.line}"/>
+${monoText("↗ CLICK TO LAUNCH INTERACTIVE 3D EXPLORER · ROTATE 360° · FILTER BY REPO", 24, footerY + 26, 12, t.accent, 'letter-spacing="0.6"')}
+${monoText("LESS", 1044, footerY + 25, 11, t.subtle, 'text-anchor="end" letter-spacing="0.7"')}
+${legendSwatches}
+${monoText("MORE", 1142, footerY + 25, 11, t.subtle, 'letter-spacing="0.7"')}
+</svg>`;
+}
+
 export function writeSnapshotAssets(snapshot, rootDir = DEFAULT_ROOT) {
   const assetsDir = path.join(rootDir, "assets");
   const docsDir = path.join(rootDir, "docs");
+  const contribDir = path.join(rootDir, "profile-3d-contrib");
   fs.mkdirSync(assetsDir, { recursive: true });
   fs.mkdirSync(docsDir, { recursive: true });
+  fs.mkdirSync(contribDir, { recursive: true });
 
   const outputs = {
     "github-snapshot.svg": renderSnapshotCard(snapshot, "dark"),
@@ -699,6 +876,16 @@ export function writeSnapshotAssets(snapshot, rootDir = DEFAULT_ROOT) {
       `${JSON.stringify(snapshot.calendar, null, 2)}\n`,
       "utf8"
     );
+
+    const contribOutputs = {
+      "profile-compact.svg": renderContrib3DCard(snapshot.calendar, "dark"),
+      "profile-compact-light.svg": renderContrib3DCard(snapshot.calendar, "light"),
+    };
+    for (const [name, content] of Object.entries(contribOutputs)) {
+      const filePath = path.join(contribDir, name);
+      fs.writeFileSync(filePath, `${content}\n`, "utf8");
+      hashes[`profile-3d-contrib/${name}`] = computeShortHash(fs.readFileSync(filePath));
+    }
   }
 
   return hashes;
