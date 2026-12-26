@@ -62,6 +62,15 @@ const ICON_PATHS = {
     `<circle cx="12" cy="12" r="8.8" fill="none" stroke="${c}" stroke-width="2"/>` +
     `<path d="M9.8 8.2L16.4 12L9.8 15.8Z" fill="${c}"/>`,
 
+  xUnit: (c) =>
+    `<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="${c}" stroke-width="1.95"/>` +
+    `<path d="M8 8.5L13 15.5M13 8.5L8 15.5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>` +
+    `<path d="M14.5 13.4L16.2 15.2L19 11.4" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+
+  "Unit Testing": (c) =>
+    `<path d="M12 2.8L19.6 6V11.8C19.6 16.5 16.4 19.9 12 21.4C7.6 19.9 4.4 16.5 4.4 11.8V6Z" fill="none" stroke="${c}" stroke-width="1.95" stroke-linejoin="round"/>` +
+    `<path d="M8.5 12.2L11 14.7L15.8 9.6" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`,
+
   HTML5: (c) =>
     `<path d="M4.2 3.6H19.8L18.3 18.5L12 20.4L5.7 18.5Z" fill="none" stroke="${c}" stroke-width="1.95" stroke-linejoin="round"/>` +
     `<path d="M15.6 8.3H8.6L8.9 11.8H15.2L14.7 15.6L12 16.4L9.3 15.6L9.1 13.9" fill="none" stroke="${c}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>`,

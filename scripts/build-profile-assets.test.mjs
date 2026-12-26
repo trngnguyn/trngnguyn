@@ -140,30 +140,29 @@ test("updateReadmeHashes adds and updates cache-busting hashes idempotently for 
   assert.equal(twice, once);
 });
 
-test("renderStackCard renders unified 1200x382 dark and light Tech Stack matrices with large vector logos", () => {
+test("renderStackCard renders unified 1200x324 dark and light Tech Stack matrices with large vector logos", () => {
   const dark = renderStackCard("dark");
   const light = renderStackCard("light");
 
   const expectedTechs = [
     "C#",
-    ".NET 8",
     "ASP.NET Core",
     "EF Core",
     "REST APIs",
     "Clean Architecture",
-    "Java",
     "SQL Server",
     "PostgreSQL",
     "JWT",
     "Docker",
+    "xUnit",
+    "Unit Testing",
     "Git",
     "GitHub Actions",
-    "HTML5",
-    "CSS3",
-    "Bootstrap",
     "React Native (Basic)",
     "WinForms",
   ];
+
+  const removedTechs = [".NET 8", "Java", "HTML5", "CSS3", "Bootstrap"];
 
   for (const tech of expectedTechs) {
     assert.ok(hasTechIcon(tech), `Missing dedicated vector icon for ${tech}`);
@@ -171,18 +170,21 @@ test("renderStackCard renders unified 1200x382 dark and light Tech Stack matrice
 
   for (const svg of [dark, light]) {
     assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
-    assert.match(svg, /viewBox="0 0 1200 382"/);
+    assert.match(svg, /viewBox="0 0 1200 324"/);
     assert.match(svg, /font-size="16"/);
     assert.match(svg, /scale\(1\.0833\)/);
     assert.match(svg, /aria-labelledby="stack-title stack-desc"/);
     for (const label of [
       "BACKEND",
       "DATA &amp; AUTH",
-      "DEVOPS &amp; TOOLS",
-      "WEB &amp; MOBILE",
+      "DEVOPS &amp; TESTING",
+      "MOBILE &amp; DESKTOP",
       ...expectedTechs,
     ]) {
       assert.ok(svg.includes(label), `Missing stack label: ${label}`);
+    }
+    for (const removed of removedTechs) {
+      assert.ok(!svg.includes(removed), `Removed tech should not appear in stack card: ${removed}`);
     }
   }
 

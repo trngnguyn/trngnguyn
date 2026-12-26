@@ -114,9 +114,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=ec7282c22abe" />
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=060ce0bbac9a" />
-    <img src="./assets/stack-card.svg?v=060ce0bbac9a" width="100%" alt="Tech Stack — Backend: C#, .NET 8, ASP.NET Core, EF Core, REST APIs, Clean Architecture, Java; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Tools: Docker, Git, GitHub Actions; Web & Mobile: HTML5, CSS3, Bootstrap, React Native (Basic), WinForms." />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stack-card-light.svg?v=0361697ab5ec" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-card.svg?v=aaf47ccea783" />
+    <img src="./assets/stack-card.svg?v=aaf47ccea783" width="100%" alt="Tech Stack — Backend: C#, ASP.NET Core, EF Core, REST APIs, Clean Architecture; Data & Auth: SQL Server, PostgreSQL, JWT; DevOps & Testing: Docker, xUnit, Unit Testing, Git, GitHub Actions; Mobile & Desktop: React Native (Basic), WinForms." />
   </picture>
 </p>
 

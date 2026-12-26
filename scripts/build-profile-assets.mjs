@@ -260,12 +260,10 @@ export function renderStackCard(theme = "dark") {
       category: "BACKEND",
       items: [
         { name: "C#", primary: true },
-        { name: ".NET 8", primary: true },
         { name: "ASP.NET Core", primary: true },
         { name: "EF Core", primary: true },
         { name: "REST APIs", primary: true },
         { name: "Clean Architecture", primary: true },
-        { name: "Java", primary: false },
       ],
     },
     {
@@ -277,26 +275,25 @@ export function renderStackCard(theme = "dark") {
       ],
     },
     {
-      category: "DEVOPS & TOOLS",
+      category: "DEVOPS & TESTING",
       items: [
         { name: "Docker", primary: true },
+        { name: "xUnit", primary: true },
+        { name: "Unit Testing", primary: true },
         { name: "Git", primary: false },
         { name: "GitHub Actions", primary: false },
       ],
     },
     {
-      category: "WEB & MOBILE",
+      category: "MOBILE & DESKTOP",
       items: [
-        { name: "HTML5", primary: false },
-        { name: "CSS3", primary: false },
-        { name: "Bootstrap", primary: false },
         { name: "React Native (Basic)", primary: false },
         { name: "WinForms", primary: false },
       ],
     },
   ];
 
-  const startX = 248;
+  const startX = 254;
   const maxX = w - 24;
   const pillH = 48;
   const iconBox = 34;
@@ -384,7 +381,7 @@ export function renderStackCard(theme = "dark") {
 <desc id="stack-desc">${escapeXml(desc)}</desc>
 <rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
 <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
-<line x1="226" y1="16" x2="226" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
+<line x1="232" y1="16" x2="232" y2="${h - 16}" stroke="${t.line}" stroke-width="1"/>
 ${renderedRows}
 </svg>`;
 }
