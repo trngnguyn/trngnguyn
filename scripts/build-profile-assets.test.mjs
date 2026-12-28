@@ -13,6 +13,7 @@ import {
   renderSectionHeader,
   renderLinkButton,
   renderStackCard,
+  renderAfterHoursCard,
   renderDivider,
   renderContribPlaceholder,
   updateReadmeHashes,
@@ -192,12 +193,29 @@ test("renderStackCard renders unified 1200x324 dark and light Tech Stack matrice
   assert.match(light, /#F8FAFC/i);
 });
 
-test("buildAllAssets writes all 24 static dark/light SVG assets without creating dynamic 3D charts on main", () => {
+test("renderAfterHoursCard renders unified 1200x236 dark and light off-the-clock interest cards", () => {
+  const dark = renderAfterHoursCard("dark");
+  const light = renderAfterHoursCard("light");
+
+  for (const svg of [dark, light]) {
+    assert.ok(svg.startsWith("<svg ") && svg.trimEnd().endsWith("</svg>"));
+    assert.match(svg, /viewBox="0 0 1200 236"/);
+    assert.match(svg, /aria-labelledby="ah-title ah-desc"/);
+    for (const label of ["MUSIC", "BOTS &amp; SIDE TOOLS", "READING", "RPG GAMING"]) {
+      assert.ok(svg.includes(label), `Missing after-hours label: ${label}`);
+    }
+    assert.doesNotMatch(svg, /hours past|steamcommunity/i);
+  }
+  assert.match(dark, /#0B1117/i);
+  assert.match(light, /#F8FAFC/i);
+});
+
+test("buildAllAssets writes all 28 static dark/light SVG assets without creating dynamic 3D charts on main", () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "trngnguyn-profile-"));
   try {
     fs.writeFileSync(
       path.join(tmpDir, "README.md"),
-      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/section-overview-light.svg" />\n<img src="./assets/stack-card.svg" />\n`,
+      `<img src="./assets/profile-header.svg" />\n<source srcset="./assets/section-overview-light.svg" />\n<img src="./assets/stack-card.svg" />\n<img src="./assets/after-hours-card.svg" />\n`,
       "utf8"
     );
 
@@ -209,7 +227,9 @@ test("buildAllAssets writes all 24 static dark/light SVG assets without creating
       "section-projects",
       "section-stack",
       "section-activity",
+      "section-after-hours",
       "stack-card",
+      "after-hours-card",
       "link-email",
       "link-projects",
       "link-facebook",
@@ -589,6 +609,9 @@ test("README references only existing local assets, matching SHA-256 hashes on a
   assert.match(readme, /https:\/\/raw\.githubusercontent\.com\/trngnguyn\/trngnguyn\/output\/profile-3d-contrib\/profile-compact-light\.svg/);
   assert.match(readme, /stack-card\.svg/);
   assert.match(readme, /stack-card-light\.svg/);
+  assert.match(readme, /section-after-hours\.svg/);
+  assert.match(readme, /after-hours-card\.svg/);
+  assert.match(readme, /after-hours-card-light\.svg/);
   assert.doesNotMatch(readme, /img\.shields\.io/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.API/);
   assert.match(readme, /OboxSTEAM\/OboxSTEAM\.FE/);

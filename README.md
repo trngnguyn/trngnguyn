@@ -148,6 +148,22 @@
   <sub><a href="https://trngnguyn.github.io/trngnguyn/">↗ Open Interactive 3D Explorer</a> · Drag to rotate 360°, filter by repo &amp; hover any day</sub>
 </p>
 
+<h3>
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/section-after-hours-light.svg?v=146156eb80e6" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/section-after-hours.svg?v=9a3411348670" />
+    <img src="./assets/section-after-hours.svg?v=9a3411348670" width="100%" alt="05 / After Hours" />
+  </picture>
+</h3>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/after-hours-card-light.svg?v=7d51901c36a9" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/after-hours-card.svg?v=d583e96cfd56" />
+    <img src="./assets/after-hours-card.svg?v=d583e96cfd56" width="100%" alt="After Hours — Music: playlists & soundtracks; Bots & Side Tools: building small bots and utility scripts for fun; Reading: stepping away from the screen with a good book; RPG Gaming: grind-heavy RPGs." />
+  </picture>
+</p>
+
 <p>
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="./assets/section-divider-light.svg?v=6bc8844e5a64" />

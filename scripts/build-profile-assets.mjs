@@ -386,6 +386,100 @@ ${renderedRows}
 </svg>`;
 }
 
+const AFTER_HOURS_ICONS = {
+  music: (c) =>
+    `<path d="M4 13V12A8 8 0 0 1 20 12V13" fill="none" stroke="${c}" stroke-width="1.95" stroke-linecap="round"/>` +
+    `<rect x="3" y="13" width="4" height="6.8" rx="1.8" fill="none" stroke="${c}" stroke-width="1.9"/>` +
+    `<rect x="17" y="13" width="4" height="6.8" rx="1.8" fill="none" stroke="${c}" stroke-width="1.9"/>` +
+    `<path d="M10 15.2V18.2M12 13.2V19.2M14 15.2V18.2" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+  bots: (c) =>
+    `<path d="M12 3.5V6.5M2.4 11.5V14.5M21.6 11.5V14.5" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>` +
+    `<circle cx="12" cy="2.6" r="1.2" fill="${c}"/>` +
+    `<rect x="4.2" y="6.5" width="15.6" height="12.5" rx="3" fill="none" stroke="${c}" stroke-width="1.95"/>` +
+    `<circle cx="9.2" cy="12" r="1.4" fill="${c}"/>` +
+    `<circle cx="14.8" cy="12" r="1.4" fill="${c}"/>` +
+    `<path d="M9.2 15.8H14.8" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+  reading: (c) =>
+    `<path d="M12 6.5C10 5 7 4.5 3.5 5V18.5C7 18 10 18.5 12 20C14 18.5 17 18 20.5 18.5V5C17 4.5 14 5 12 6.5Z" fill="none" stroke="${c}" stroke-width="1.9" stroke-linejoin="round"/>` +
+    `<path d="M12 6.5V20M6.2 9.5H9.5M6.2 12.8H9.5M14.5 9.5H17.8M14.5 12.8H17.8" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/>`,
+  rpg: (c) =>
+    `<path d="M12 2.8L19.4 6V11.8C19.4 16.5 16.2 19.8 12 21.3C7.8 19.8 4.6 16.5 4.6 11.8V6Z" fill="none" stroke="${c}" stroke-width="1.95" stroke-linejoin="round"/>` +
+    `<path d="M12 7.2V16.6M9.3 13.6H14.7M10.1 9.6L12 7.2L13.9 9.6" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+
+export function renderAfterHoursCard(theme = "dark") {
+  const t = getTheme(theme);
+  const w = 1200;
+  const h = 236;
+  const items = [
+    {
+      num: "01",
+      icon: "music",
+      title: "MUSIC",
+      detail: "Playlists & soundtracks to stay in flow and unwind.",
+    },
+    {
+      num: "02",
+      icon: "bots",
+      title: "BOTS & SIDE TOOLS",
+      detail: "Building small bots and utility scripts for fun.",
+    },
+    {
+      num: "03",
+      icon: "reading",
+      title: "READING",
+      detail: "Stepping away from the screen with a good book.",
+    },
+    {
+      num: "04",
+      icon: "rpg",
+      title: "RPG GAMING",
+      detail: "Grind-heavy RPGs — builds, loot & long-term mastery.",
+    },
+  ];
+
+  const tileW = 568;
+  const tileH = 90;
+  const iconBox = 46;
+  const iconSize = 28;
+  const iconScale = (iconSize / 24).toFixed(4);
+  const iconBoxOpacity = theme === "light" ? "0.14" : "0.16";
+
+  const tiles = items
+    .map((item, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const tx = 24 + col * (tileW + 16);
+      const ty = 20 + row * (tileH + 16);
+      const boxX = tx + 18;
+      const boxY = ty + (tileH - iconBox) / 2;
+      const iconX = boxX + (iconBox - iconSize) / 2;
+      const iconY = boxY + (iconBox - iconSize) / 2;
+      const iconBody = AFTER_HOURS_ICONS[item.icon](t.accent);
+
+      return `<g>
+  <rect x="${tx}" y="${ty}" width="${tileW}" height="${tileH}" rx="4" fill="${t.panelAlt}" stroke="${t.line}" stroke-width="1"/>
+  <rect x="${tx + 1}" y="${ty + 15}" width="4" height="60" rx="1" fill="${t.accent}"/>
+  <rect x="${boxX}" y="${boxY}" width="${iconBox}" height="${iconBox}" rx="5" fill="${t.accent}" fill-opacity="${iconBoxOpacity}"/>
+  <g transform="translate(${iconX} ${iconY}) scale(${iconScale})">${iconBody}</g>
+  ${monoText(item.title, tx + 80, ty + 38, 16, t.text, 'letter-spacing="1"')}
+  ${monoText(item.num, tx + tileW - 18, ty + 36, 12, t.subtle, 'text-anchor="end" letter-spacing="0.8"')}
+  ${monoText(item.detail, tx + 80, ty + 64, 13.5, t.muted)}
+</g>`;
+    })
+    .join("\n");
+
+  const desc = items.map((i) => `${i.title}: ${i.detail}`).join(" ");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="ah-title ah-desc">
+<title id="ah-title">After Hours — Nguyen Nhat Truong</title>
+<desc id="ah-desc">${escapeXml(desc)}</desc>
+<rect width="${w}" height="${h}" rx="4" fill="${t.bg}"/>
+<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="4" fill="none" stroke="${t.line}"/>
+${tiles}
+</svg>`;
+}
+
 export function renderDivider(theme = "dark") {
   const t = getTheme(theme);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="Section divider">
@@ -432,7 +526,9 @@ export function buildAllAssets(rootDir = DEFAULT_ROOT) {
     outputs[`section-projects${suffix}.svg`] = renderSectionHeader("02", "FEATURED WORK", "SHIPPED SYSTEMS", theme);
     outputs[`section-stack${suffix}.svg`] = renderSectionHeader("03", "TECH STACK", "CORE CAPABILITIES", theme);
     outputs[`section-activity${suffix}.svg`] = renderSectionHeader("04", "ACTIVITY LOG", "TELEMETRY & 3D GRAPH", theme);
+    outputs[`section-after-hours${suffix}.svg`] = renderSectionHeader("05", "AFTER HOURS", "OFF THE CLOCK", theme);
     outputs[`stack-card${suffix}.svg`] = renderStackCard(theme);
+    outputs[`after-hours-card${suffix}.svg`] = renderAfterHoursCard(theme);
     outputs[`link-email${suffix}.svg`] = renderLinkButton("EMAIL", 86, "mail", theme);
     outputs[`link-projects${suffix}.svg`] = renderLinkButton("PROJECTS", 108, "repo", theme);
     outputs[`link-facebook${suffix}.svg`] = renderLinkButton("FACEBOOK", 108, "external", theme);
